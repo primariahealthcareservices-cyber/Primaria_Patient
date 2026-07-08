@@ -1,0 +1,7 @@
+Flask==3.0.*
+Flask-SQLAlchemy
+Flask-JWT-Extended
+Flask-CORS
+PyMySQL
+python-dotenv
+Werkzeug

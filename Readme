@@ -1,0 +1,41 @@
+hospital-app/
+├── backend/                  # Flask API
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   ├── models.py         # SQLAlchemy models
+│   │   ├── routes/           # API endpoints (auth, patient, etc.)
+│   │   ├── services/         # Business logic
+│   │   └── utils.py
+│   ├── requirements.txt
+│   ├── run.py
+│   └── instance/             # SQLite for dev or config
+├── frontend/                 # React Vite
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/       # Shared: Navbar, Sidebar, ProtectedRoute
+│   │   ├── pages/            # Dashboards & subpages
+│   │   ├── context/          # AuthContext
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── vite.config.js
+│   └── package.json
+├── database/                 # SQL scripts
+│   └── schema.sql
+├── docker-compose.yml        # Optional
+└── README.md
+
+
+D:\Primaria_Patient\backend>venv\Scripts\activate
+
+(venv) D:\Primaria_Patient\backend>python seed.py
+
+(venv) D:\Primaria_Patient\backend>python seed.py
+✅ Created: patient@test.com
+✅ Created: doctor@test.com
+✅ Created: nutritionist@test.com
+✅ Created: admin@test.com
+
+🎉 All test users created! Password for all: password123
