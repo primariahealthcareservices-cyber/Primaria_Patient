@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import PatientsTab from './components/PatientsTab';
+import HistoryTab from './components/HistoryTab';
+import ReportsTab from './components/ReportsTab';
 import NotificationsTab from './components/NotificationsTab';
-import '../../styles/dashboard.css';
+import './NutritionistDashboard.css';
 
 const TABS = [
   { key: 'patients', label: 'Patients & Diet Plans' },
+  { key: 'history', label: 'Medical History' },
+  { key: 'reports', label: 'Analytics & Reports' },
   { key: 'notifications', label: 'Notifications' },
 ];
 
@@ -16,17 +20,19 @@ const NutritionistDashboard = () => {
   const renderTab = () => {
     switch (activeTab) {
       case 'patients': return <PatientsTab />;
+      case 'history': return <HistoryTab />;
+      case 'reports': return <ReportsTab />;
       case 'notifications': return <NotificationsTab />;
       default: return null;
     }
   };
 
   return (
-    <div className="dashboard nutritionist-theme">
+    <div className="nutritionist-dashboard">
       <header className="dashboard-header">
         <div>
-          <h1 className="dashboard-title">Nutritionist Portal</h1>
-          <p className="dashboard-subtitle">Welcome, {user?.full_name || user?.email}</p>
+          <h1>Nutritionist Portal</h1>
+          <p>Welcome, {user?.full_name || user?.email}</p>
         </div>
         <button className="btn btn-outline" onClick={logout}>Logout</button>
       </header>
