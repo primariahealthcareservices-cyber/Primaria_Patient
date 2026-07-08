@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import './Login.css';
 
 const ROLE_HOME = {
   patient: '/patient',
@@ -16,8 +17,18 @@ const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+
+  // Logo animation timing (3 seconds)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowForm(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,54 +45,95 @@ const Login = () => {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: '#f6f7fb',
-    }}>
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          background: '#fff', padding: '2rem', borderRadius: '12px',
-          boxShadow: '0 1px 4px rgba(0,0,0,0.08)', width: '320px',
-        }}
-      >
-        <h2 style={{ marginTop: 0, marginBottom: '1.25rem' }}>Primaria Login</h2>
+    <div className="login-container">
+      {/* Background subtle elements */}
+      <div className="bg-shapes">
+        <div className="shape shape1"></div>
+        <div className="shape shape2"></div>
+        <div className="shape shape3"></div>
+      </div>
 
-        <div style={{ marginBottom: '0.9rem' }}>
-          <label style={{ display: 'block', marginBottom: '0.3rem', fontSize: '0.85rem' }}>Email</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={{ width: '100%', padding: '0.55rem 0.6rem', border: '1px solid #d1d5db', borderRadius: '6px' }}
-          />
+      <div className="login-wrapper">
+        {/* Logo Animation Section */}
+        <div className={`logo-section ${showForm ? 'hidden' : ''}`}>
+          <div className="logo-container">
+            <img 
+              src="/primaria.png" 
+              alt="Primaria Logo" 
+              className="primaria-logo"
+            />
+            <div className="logo-glow"></div>
+          </div>
+          <p className="tagline">Healthcare Management System</p>
         </div>
 
-        <div style={{ marginBottom: '1.1rem' }}>
-          <label style={{ display: 'block', marginBottom: '0.3rem', fontSize: '0.85rem' }}>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={{ width: '100%', padding: '0.55rem 0.6rem', border: '1px solid #d1d5db', borderRadius: '6px' }}
-          />
+        {/* Login Form */}
+        <div className={`login-card ${showForm ? 'visible' : ''}`}>
+          <div className="login-header">
+            <img 
+              src="/Primaria_LOGO.png" 
+              alt="Primaria" 
+              className="small-logo"
+            />
+            <h1>Welcome Back</h1>
+            <p>Sign in to continue to Primaria</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="input-group">
+              <label>Email Address</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div className="input-group">
+              <label>Password</label>
+              <div className="password-wrapper">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? '🙈' : '👁️'}
+                </button>
+              </div>
+            </div>
+
+            {error && <div className="error-message">{error}</div>}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="login-button"
+            >
+              {submitting ? 'Signing In...' : 'Sign In'}
+            </button>
+
+            <div className="form-footer">
+              <a href="/forgot-password" className="forgot-link">
+                Forgot Password?
+              </a>
+            </div>
+          </form>
+
+          <div className="login-footer">
+            <p>© 2026 Primaria Healthcare. All rights reserved.</p>
+          </div>
         </div>
-
-        {error && <p style={{ color: '#b91c1c', fontSize: '0.85rem', marginBottom: '0.9rem' }}>{error}</p>}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          style={{
-            width: '100%', padding: '0.6rem', border: 'none', borderRadius: '6px',
-            background: '#4f46e5', color: '#fff', fontWeight: 600, cursor: 'pointer',
-          }}
-        >
-          {submitting ? 'Logging in...' : 'Log In'}
-        </button>
-      </form>
+      </div>
     </div>
   );
 };
