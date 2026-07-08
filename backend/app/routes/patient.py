@@ -8,16 +8,11 @@ patient_bp = Blueprint('patient', __name__)
 
 
 def _get_or_create_patient():
-    """
-    Safely retrieves the patient profile. If the user exists but has no 
-    row in the patients table, dynamically initializes it to prevent 500 crashes.
-    """
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     patient = svc.get_patient_by_user_id(user_id)
-    
+
     if not patient:
         try:
-            # Dynamically seed the missing patient link row
             patient = Patient(user_id=user_id)
             db.session.add(patient)
             db.session.commit()
@@ -122,5 +117,5 @@ def invoices():
 @patient_bp.route('/notifications', methods=['GET'])
 @role_required('patient')
 def notifications():
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     return jsonify([n.to_dict() for n in svc.get_notifications(user_id)])

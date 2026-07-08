@@ -12,8 +12,8 @@ class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
-    role = db.Column(db.String(50), nullable=False)  # patient, doctor, staff, nutritionist, admin, superadmin
-    full_name = db.Column(db.String(255))
+    role = db.Column(db.String(50), nullable=False)
+    full_name = db.Column(db.String(255), nullable=False)
     phone = db.Column(db.String(20))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
@@ -22,6 +22,16 @@ class User(db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'email': self.email,
+            'role': self.role,
+            'full_name': self.full_name,
+            'phone': self.phone,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+        }
 
 
 class Patient(db.Model):
@@ -46,6 +56,7 @@ class Patient(db.Model):
     def to_dict(self):
         return {
             'id': self.id,
+            'user_id': self.user_id,
             'name': self.user.full_name if self.user else None,
             'email': self.user.email if self.user else None,
             'phone': self.user.phone if self.user else None,
@@ -67,22 +78,76 @@ class Doctor(db.Model):
     __tablename__ = 'doctors'
 
     id = db.Column(db.Integer, primary_key=True)
-    # Fixed the table reference from 'user.id' to 'users.id'
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False)
     specialization = db.Column(db.String(150))
     qualification = db.Column(db.String(150))
     department = db.Column(db.String(100))
     license_no = db.Column(db.String(100))
+    years_experience = db.Column(db.Integer)
+    consultation_fee = db.Column(db.Numeric(10, 2))
 
     user = db.relationship('User', backref='doctor_profile')
 
     def to_dict(self):
         return {
             'id': self.id,
+            'user_id': self.user_id,
             'name': self.user.full_name if self.user else None,
             'email': self.user.email if self.user else None,
+            'phone': self.user.phone if self.user else None,
             'specialization': self.specialization,
             'qualification': self.qualification,
+            'department': self.department,
+            'license_no': self.license_no,
+            'years_experience': self.years_experience,
+            'consultation_fee': float(self.consultation_fee) if self.consultation_fee is not None else None,
+        }
+
+
+class Nutritionist(db.Model):
+    __tablename__ = 'nutritionists'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False)
+    qualification = db.Column(db.String(150))
+    specialization = db.Column(db.String(150))
+    license_no = db.Column(db.String(100))
+    years_experience = db.Column(db.Integer)
+
+    user = db.relationship('User', backref='nutritionist_profile')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'name': self.user.full_name if self.user else None,
+            'email': self.user.email if self.user else None,
+            'phone': self.user.phone if self.user else None,
+            'qualification': self.qualification,
+            'specialization': self.specialization,
+            'license_no': self.license_no,
+            'years_experience': self.years_experience,
+        }
+
+
+class Admin(db.Model):
+    __tablename__ = 'admins'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False)
+    designation = db.Column(db.String(150))
+    department = db.Column(db.String(100))
+
+    user = db.relationship('User', backref='admin_profile')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'name': self.user.full_name if self.user else None,
+            'email': self.user.email if self.user else None,
+            'role': self.user.role if self.user else None,
+            'designation': self.designation,
             'department': self.department,
         }
 
@@ -95,8 +160,8 @@ class Appointment(db.Model):
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'), nullable=False)
     date = db.Column(db.DateTime, nullable=False)
     reason = db.Column(db.String(255))
-    status = db.Column(db.String(20), default='scheduled')  # scheduled, completed, cancelled
-    type = db.Column(db.String(20), default='in-person')  # in-person, video, phone
+    status = db.Column(db.String(20), default='scheduled')
+    type = db.Column(db.String(20), default='in-person')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     patient = db.relationship('Patient', backref='appointments')
@@ -143,13 +208,33 @@ class MedicalRecord(db.Model):
         }
 
 
+class Staff(db.Model):
+    __tablename__ = 'staff'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False)
+    designation = db.Column(db.String(150))
+    department = db.Column(db.String(100))
+
+    user = db.relationship('User', backref='staff_profile')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'name': self.user.full_name if self.user else None,
+            'email': self.user.email if self.user else None,
+            'designation': self.designation,
+            'department': self.department,
+        }
+
 class Prescription(db.Model):
     __tablename__ = 'prescriptions'
 
     id = db.Column(db.Integer, primary_key=True)
     patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'), nullable=False)
-    medicines = db.Column(db.Text)  # JSON string: [{name, dosage, frequency, duration}]
+    medicines = db.Column(db.Text)
     instructions = db.Column(db.Text)
     date = db.Column(db.Date, default=datetime.utcnow)
 
@@ -175,7 +260,7 @@ class LabReport(db.Model):
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'))
     test_name = db.Column(db.String(150))
     result = db.Column(db.Text)
-    status = db.Column(db.String(20), default='pending')  # pending, completed
+    status = db.Column(db.String(20), default='pending')
     file_url = db.Column(db.String(255))
     date = db.Column(db.Date, default=datetime.utcnow)
 
@@ -222,7 +307,7 @@ class DietPlan(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
-    nutritionist_id = db.Column(db.Integer)
+    nutritionist_id = db.Column(db.Integer, db.ForeignKey('nutritionists.id'))
     disease = db.Column(db.String(100))
     time_slot = db.Column(db.String(50))
     food_item = db.Column(db.String(255))
@@ -278,7 +363,7 @@ class Invoice(db.Model):
     patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'))
     description = db.Column(db.String(255))
     amount = db.Column(db.Numeric(10, 2))
-    status = db.Column(db.String(20), default='pending')  # pending, paid
+    status = db.Column(db.String(20), default='pending')
     date = db.Column(db.Date, default=datetime.utcnow)
 
     patient = db.relationship('Patient', backref='invoices')

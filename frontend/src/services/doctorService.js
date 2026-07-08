@@ -1,15 +1,31 @@
-    import api from '../api/axiosInstance';
+import api from '../api/axiosInstance';
 
-    export const getOverview = () => api.get('/doctor/overview').then((r) => r.data);
-    export const getAppointments = (status) =>
-    api.get('/doctor/appointments', { params: status ? { status } : {} }).then((r) => r.data);
-    export const setAppointmentStatus = (id, status) =>
-    api.put(`/doctor/appointments/${id}/status`, { status }).then((r) => r.data);
-    export const getPatientProfile = (patientId) =>
-    api.get(`/doctor/patients/${patientId}`).then((r) => r.data);
-    export const createConsultation = (data) => api.post('/doctor/consultations', data).then((r) => r.data);
-    export const createPrescription = (data) => api.post('/doctor/prescriptions', data).then((r) => r.data);
-    export const createLabRequest = (data) => api.post('/doctor/lab-requests', data).then((r) => r.data);
-    export const createRadiologyRequest = (data) => api.post('/doctor/radiology-requests', data).then((r) => r.data);
-    export const addVitals = (data) => api.post('/doctor/vitals', data).then((r) => r.data);
-    export const getNotifications = () => api.get('/doctor/notifications').then((r) => r.data);
+export const getOverview = () =>
+  api.get('/doctor/overview').then((res) => res.data);
+
+export const getAppointments = (status) =>
+  api.get('/doctor/appointments', { params: status ? { status } : {} }).then((res) => res.data);
+
+export const updateAppointmentStatus = (appointmentId, status) =>
+  api.put(`/doctor/appointments/${appointmentId}/status`, { status }).then((res) => res.data);
+
+export const getPatientProfile = (patientId) =>
+  api.get(`/doctor/patients/${patientId}`).then((res) => res.data);
+
+export const createConsultation = (payload) =>
+  api.post('/doctor/consultations', payload).then((res) => res.data);
+
+export const createPrescription = (payload) =>
+  api.post('/doctor/prescriptions', payload).then((res) => res.data);
+
+export const createLabRequest = (payload) =>
+  api.post('/doctor/lab-requests', payload).then((res) => res.data);
+
+export const createRadiologyRequest = (payload) =>
+  api.post('/doctor/radiology-requests', payload).then((res) => res.data);
+
+export const addVitals = (payload) =>
+  api.post('/doctor/vitals', payload).then((res) => res.data);
+
+export const getNotifications = () =>
+  api.get('/doctor/notifications').then((res) => res.data);

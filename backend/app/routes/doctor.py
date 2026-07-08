@@ -8,7 +8,7 @@ doctor_bp = Blueprint('doctor', __name__)
 
 
 def _get_doctor():
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     return svc.get_doctor_by_user_id(user_id)
 
 
@@ -125,5 +125,5 @@ def add_vitals():
 @doctor_bp.route('/notifications', methods=['GET'])
 @role_required('doctor')
 def notifications():
-    user_id = get_jwt_identity()
+    user_id = int(get_jwt_identity())
     return jsonify([n.to_dict() for n in svc.get_notifications(user_id)])

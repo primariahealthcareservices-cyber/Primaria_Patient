@@ -1,0 +1,324 @@
+DROP DATABASE IF EXISTS primaria_patient;
+CREATE DATABASE primaria_patient;
+USE primaria_patient;
+
+-- ============ AUTH TABLE ============
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('patient', 'doctor', 'staff', 'nutritionist', 'admin', 'superadmin') NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
+    phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============ ROLE DETAIL TABLES ============
+CREATE TABLE patients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNIQUE NOT NULL,
+    dob DATE,
+    gender ENUM('M', 'F', 'O'),
+    blood_group VARCHAR(10),
+    aadhar VARCHAR(20),
+    occupation VARCHAR(100),
+    referred_by VARCHAR(100),
+    emergency_contact_name VARCHAR(100),
+    emergency_contact_phone VARCHAR(20),
+    address VARCHAR(255),
+    insurance_provider VARCHAR(150),
+    insurance_policy_no VARCHAR(100),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE doctors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNIQUE NOT NULL,
+    specialization VARCHAR(150),
+    qualification VARCHAR(150),
+    department VARCHAR(100),
+    license_no VARCHAR(100),
+    years_experience INT,
+    consultation_fee DECIMAL(10,2),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE nutritionists (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNIQUE NOT NULL,
+    qualification VARCHAR(150),
+    specialization VARCHAR(150),
+    license_no VARCHAR(100),
+    years_experience INT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE admins (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNIQUE NOT NULL,
+    designation VARCHAR(150),
+    department VARCHAR(100),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE staff (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNIQUE NOT NULL,
+    designation VARCHAR(150),
+    department VARCHAR(100),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============ OPERATIONAL TABLES ============
+CREATE TABLE appointments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    date DATETIME NOT NULL,
+    reason VARCHAR(255),
+    status ENUM('scheduled', 'completed', 'cancelled') DEFAULT 'scheduled',
+    type ENUM('in-person', 'video', 'phone') DEFAULT 'in-person',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
+);
+
+CREATE TABLE medical_records (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    appointment_id INT,
+    symptoms TEXT,
+    diagnosis TEXT,
+    notes TEXT,
+    date DATE DEFAULT (CURRENT_DATE),
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE,
+    FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE SET NULL
+);
+
+CREATE TABLE prescriptions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT NOT NULL,
+    medicines TEXT,
+    instructions TEXT,
+    date DATE DEFAULT (CURRENT_DATE),
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
+);
+
+CREATE TABLE lab_reports (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT,
+    test_name VARCHAR(150),
+    result TEXT,
+    status ENUM('pending', 'completed') DEFAULT 'pending',
+    file_url VARCHAR(255),
+    date DATE DEFAULT (CURRENT_DATE),
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE SET NULL
+);
+
+CREATE TABLE radiology_reports (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT,
+    scan_type VARCHAR(150),
+    findings TEXT,
+    status ENUM('pending', 'completed') DEFAULT 'pending',
+    file_url VARCHAR(255),
+    date DATE DEFAULT (CURRENT_DATE),
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE SET NULL
+);
+
+CREATE TABLE diet_plans (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    nutritionist_id INT,
+    disease VARCHAR(100),
+    time_slot VARCHAR(50),
+    food_item VARCHAR(255),
+    quantity VARCHAR(100),
+    comments TEXT,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (nutritionist_id) REFERENCES nutritionists(id) ON DELETE SET NULL
+);
+
+CREATE TABLE vital_signs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    recorded_by INT,
+    blood_pressure VARCHAR(20),
+    heart_rate INT,
+    blood_glucose FLOAT,
+    bmi FLOAT,
+    oxygen_saturation FLOAT,
+    temperature FLOAT,
+    date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (recorded_by) REFERENCES doctors(id) ON DELETE SET NULL
+);
+
+CREATE TABLE invoices (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    description VARCHAR(255),
+    amount DECIMAL(10,2),
+    status ENUM('pending', 'paid') DEFAULT 'pending',
+    date DATE DEFAULT (CURRENT_DATE),
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(150),
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ============ INDEXES ============
+CREATE INDEX idx_patient_user ON patients(user_id);
+CREATE INDEX idx_doctor_user ON doctors(user_id);
+CREATE INDEX idx_nutritionist_user ON nutritionists(user_id);
+CREATE INDEX idx_admin_user ON admins(user_id);
+CREATE INDEX idx_staff_user ON staff(user_id);
+CREATE INDEX idx_appointment_date ON appointments(date);
+CREATE INDEX idx_appointment_patient ON appointments(patient_id);
+CREATE INDEX idx_appointment_doctor ON appointments(doctor_id);
+
+-- ===================================================
+-- USERS  (password for ALL accounts below is: password123)
+-- This is a genuine Werkzeug pbkdf2:sha256 hash — check_password_hash() can read it.
+-- ===================================================
+INSERT INTO users (email, password_hash, role, full_name, phone) VALUES
+('superadmin@primaria.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','superadmin','Super Admin','9000000001'),
+('admin@primaria.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','admin','Hospital Admin','9000000002'),
+('staff1@primaria.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','staff','Reception Staff','9000000003'),
+('doctor1@primaria.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','doctor','Dr. Raj Kumar','9000000004'),
+('doctor2@primaria.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','doctor','Dr. Priya Sharma','9000000005'),
+('nutritionist@primaria.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','nutritionist','Anjali Nutritionist','9000000006'),
+('patient1@gmail.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','patient','Ramesh Kumar','9000000007'),
+('patient2@gmail.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','patient','Sita Devi','9000000008'),
+('patient3@gmail.com','pbkdf2:sha256:1000000$QiFnCRDKbZbd3ptg$c93edf59261e6d26ed562cd32063b852a5ffcdc86f98597a28a9a4a1f3692327','patient','Rahul Sharma','9000000009');
+
+-- ===================================================
+-- ADMINS
+-- ===================================================
+INSERT INTO admins (user_id, designation, department) VALUES
+(1,'Super Administrator','Management'),
+(2,'Hospital Administrator','Administration');
+
+-- ===================================================
+-- STAFF
+-- ===================================================
+INSERT INTO staff (user_id, designation, department) VALUES
+(3,'Receptionist','Front Desk');
+
+-- ===================================================
+-- DOCTORS
+-- ===================================================
+INSERT INTO doctors (user_id, specialization, qualification, department, license_no, years_experience, consultation_fee) VALUES
+(4,'Cardiologist','MBBS, MD Cardiology','Cardiology','DOC1001',10,800),
+(5,'General Physician','MBBS','General Medicine','DOC1002',7,500);
+
+-- ===================================================
+-- NUTRITIONISTS
+-- ===================================================
+INSERT INTO nutritionists (user_id, qualification, specialization, license_no, years_experience) VALUES
+(6,'M.Sc Nutrition','Clinical Nutrition','NUT1001',6);
+
+-- ===================================================
+-- PATIENTS
+-- ===================================================
+INSERT INTO patients
+(user_id, dob, gender, blood_group, aadhar, occupation, referred_by,
+ emergency_contact_name, emergency_contact_phone, address,
+ insurance_provider, insurance_policy_no)
+VALUES
+(7,'1998-04-10','M','O+','123456789012','Software Engineer','Google',
+ 'Lakshmi','9876543210','Hyderabad','Star Health','SH12345'),
+(8,'1995-11-20','F','A+','223456789012','Teacher','Friend',
+ 'Ravi','9876543211','Vijayawada','HDFC Ergo','HD23456'),
+(9,'2000-01-15','M','B+','323456789012','Student','Online',
+ 'Suresh','9876543212','Guntur','ICICI Lombard','IC34567');
+
+-- ===================================================
+-- APPOINTMENTS
+-- (patient_id/doctor_id below refer to patients.id / doctors.id, which are 1,2,3 / 1,2)
+-- ===================================================
+INSERT INTO appointments (patient_id, doctor_id, date, reason, status, type) VALUES
+(1,1,'2026-07-15 10:00:00','Chest Pain','scheduled','in-person'),
+(2,2,'2026-07-16 11:00:00','Fever','completed','video'),
+(3,2,'2026-07-17 14:00:00','Headache','scheduled','phone');
+
+-- ===================================================
+-- MEDICAL RECORDS
+-- ===================================================
+INSERT INTO medical_records (patient_id, doctor_id, appointment_id, symptoms, diagnosis, notes) VALUES
+(1,1,1,'Chest Pain, Sweating','Heart Blockage','Needs ECG'),
+(2,2,2,'High Fever','Viral Fever','Drink Water'),
+(3,2,3,'Migraine','Migraine','Take Rest');
+
+-- ===================================================
+-- PRESCRIPTIONS
+-- ===================================================
+INSERT INTO prescriptions (patient_id, doctor_id, medicines, instructions) VALUES
+(1,1,'[{"name":"Aspirin"},{"name":"Atorvastatin"}]','Twice Daily'),
+(2,2,'[{"name":"Paracetamol"}]','After Food'),
+(3,2,'[{"name":"Dolo 650"}]','Three Days');
+
+-- ===================================================
+-- LAB REPORTS
+-- ===================================================
+INSERT INTO lab_reports (patient_id, doctor_id, test_name, result, status, file_url) VALUES
+(1,1,'Blood Test','Normal','completed','uploads/blood1.pdf'),
+(2,2,'CBC',NULL,'pending',NULL),
+(3,2,'Blood Sugar','110 mg/dL','completed','uploads/sugar.pdf');
+
+-- ===================================================
+-- RADIOLOGY REPORTS
+-- ===================================================
+INSERT INTO radiology_reports (patient_id, doctor_id, scan_type, findings, status, file_url) VALUES
+(1,1,'Chest X-Ray','Normal','completed','uploads/xray1.pdf'),
+(2,2,'CT Scan',NULL,'pending',NULL),
+(3,2,'MRI Brain','Normal','completed','uploads/mri.pdf');
+
+-- ===================================================
+-- DIET PLANS
+-- ===================================================
+INSERT INTO diet_plans (patient_id, nutritionist_id, disease, time_slot, food_item, quantity, comments) VALUES
+(1,1,'Heart Disease','Breakfast','Oats','1 Bowl','Low Salt'),
+(1,1,'Heart Disease','Lunch','Brown Rice','1 Cup','No Oil'),
+(2,1,'Diabetes','Dinner','Vegetable Soup','1 Bowl','No Sugar'),
+(3,1,'Obesity','Breakfast','Fruits','200g','Daily');
+
+-- ===================================================
+-- VITAL SIGNS
+-- ===================================================
+INSERT INTO vital_signs (patient_id, recorded_by, blood_pressure, heart_rate, blood_glucose, bmi, oxygen_saturation, temperature) VALUES
+(1,1,'120/80',72,98,24.1,99,98.4),
+(2,2,'130/85',80,105,25,98,99.2),
+(3,2,'118/78',74,95,22,99,98.6);
+
+-- ===================================================
+-- INVOICES
+-- ===================================================
+INSERT INTO invoices (patient_id, description, amount, status) VALUES
+(1,'Cardiology Consultation',1500,'paid'),
+(2,'Blood Test',800,'pending'),
+(3,'General Consultation',500,'paid');
+
+-- ===================================================
+-- NOTIFICATIONS
+-- ===================================================
+INSERT INTO notifications (user_id, title, message, is_read) VALUES
+(7,'Appointment Booked','Your appointment has been confirmed.',0),
+(8,'Lab Report','Your lab report is ready.',1),
+(4,'New Appointment','You have a new appointment.',0),
+(6,'Diet Plan Assigned','New patient assigned.',0);
