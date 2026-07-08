@@ -39,3 +39,130 @@ D:\Primaria_Patient\backend>venv\Scripts\activate
 ✅ Created: admin@test.com
 
 🎉 All test users created! Password for all: password123
+
+
+# Append this inside the with app.app_context(): block in seed.py right after creating users:
+
+from app.models import Patient, Doctor
+
+# Assuming your loop finished creating test entries successfully:
+patient_user = User.query.filter_by(email="patient@test.com").first()
+if patient_user and not Patient.query.filter_by(user_id=patient_user.id).first():
+    demo_patient = Patient(
+        user_id=patient_user.id,
+        blood_group="O+",
+        occupation="Software Engineer",
+        address="123 Developer Lane"
+    )
+    db.session.add(demo_patient)
+
+doctor_user = User.query.filter_by(email="doctor@test.com").first()
+if doctor_user and not Doctor.query.filter_by(user_id=doctor_user.id).first():
+    demo_doctor = Doctor(
+        user_id=doctor_user.id,
+        specialization="Cardiology",
+        department="General Medicine",
+        license_no="DOC123456"
+    )
+    db.session.add(demo_doctor)
+
+db.session.commit()
+print("Role-based child profile models populated successfully!")
+
+
+
+-- database/schema.sql
+CREATE DATABASE primaria_patient;
+USE primaria_patient;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('patient', 'doctor', 'staff', 'nutritionist', 'admin', 'superadmin') NOT NULL,
+    full_name VARCHAR(255),
+    phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE patients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNIQUE,
+    dob DATE,
+    gender ENUM('M', 'F', 'O'),
+    blood_group VARCHAR(10),
+    aadhar VARCHAR(20),
+    occupation VARCHAR(100),
+    referred_by VARCHAR(100),
+    emergency_contact VARCHAR(100),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Add more tables
+CREATE TABLE appointments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    date DATETIME,
+    status ENUM('scheduled', 'completed', 'cancelled'),
+    FOREIGN KEY (patient_id) REFERENCES patients(id)
+);
+
+CREATE TABLE medical_records (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    diagnosis TEXT,
+    notes TEXT,
+    date DATE,
+    FOREIGN KEY (patient_id) REFERENCES patients(id)
+);
+
+CREATE TABLE diet_plans (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    nutritionist_id INT,
+    disease VARCHAR(100),
+    time_slot VARCHAR(50),
+    food_item VARCHAR(255),
+    quantity VARCHAR(100),
+    comments TEXT,
+    FOREIGN KEY (patient_id) REFERENCES patients(id)
+);
+
+-- Billing, Lab Reports, Notifications, etc. (expand similarly)
+CREATE TABLE invoices (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    amount DECIMAL(10,2),
+    status ENUM('pending', 'paid'),
+    date DATE
+);
+
+-- Indexes for performance
+CREATE INDEX idx_patient_user ON patients(user_id);
+CREATE INDEX idx_appointment_date ON appointments(date);
+
+select * from patients;
+show tables;
+select * from users;
+select * from user;
+SELECT
+id,
+email,
+password_hash,
+role
+FROM user;
+ALTER TABLE patients
+  ADD COLUMN emergency_contact_name VARCHAR(100),
+  ADD COLUMN emergency_contact_phone VARCHAR(20),
+  ADD COLUMN insurance_provider VARCHAR(150),
+  ADD COLUMN insurance_policy_no VARCHAR(100);
+SHOW CREATE TABLE user;
+SHOW CREATE TABLE patients;
+SHOW CREATE TABLE doctors;
+SHOW CREATE TABLE users;
+RENAME TABLE user TO users;
+ALTER TABLE patients ADD COLUMN address VARCHAR(255) NULL;
+desc patients;
+drop table user;
