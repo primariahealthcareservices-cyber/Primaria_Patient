@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import DashboardHome from './components/DashboardHome';
 import ProfileTab from './components/ProfileTab';
 import AppointmentsTab from './components/AppointmentsTab';
 import PrescriptionsTab from './components/PrescriptionsTab';
@@ -12,6 +13,7 @@ import NotificationsTab from './components/NotificationsTab';
 import './PatientDashboard.css';
 
 const TABS = [
+  { key: 'dashboard', label: 'Dashboard' },
   { key: 'profile', label: 'Profile' },
   { key: 'appointments', label: 'Appointments' },
   { key: 'prescriptions', label: 'Prescriptions' },
@@ -25,10 +27,11 @@ const TABS = [
 
 const PatientDashboard = () => {
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('profile');
+  const [activeTab, setActiveTab] = useState('dashboard');
 
   const renderTab = () => {
     switch (activeTab) {
+      case 'dashboard': return <DashboardHome onNavigate={setActiveTab} />;
       case 'profile': return <ProfileTab />;
       case 'appointments': return <AppointmentsTab />;
       case 'prescriptions': return <PrescriptionsTab />;

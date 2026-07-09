@@ -1,29 +1,17 @@
 import api from '../api/axiosInstance';
 
-export const getPatients = (search = '') =>
-  api.get(`/nutritionist/patients${search ? `?search=${search}` : ''}`)
-     .then((res) => res.data);
-
-export const getPatientDetail = (patientId) =>
-  api.get(`/nutritionist/patients/${patientId}`).then((res) => res.data);
-
+export const getDashboardSummary = () => api.get('/nutritionist/dashboard').then((r) => r.data);
+export const getPatients = () => api.get('/nutritionist/patients').then((r) => r.data);
 export const getDietPlans = (patientId) =>
-  api.get(`/nutritionist/patients/${patientId}/diet-plans`).then((res) => res.data);
-
-export const createDietPlan = (patientId, payload) =>
-  api.post(`/nutritionist/patients/${patientId}/diet-plans`, payload).then((res) => res.data);
-
+  api.get(`/nutritionist/patients/${patientId}/diet-plans`).then((r) => r.data);
+export const createDietPlan = (patientId, data) =>
+  api.post(`/nutritionist/patients/${patientId}/diet-plans`, data).then((r) => r.data);
 export const deleteDietPlan = (planId) =>
-  api.delete(`/nutritionist/diet-plans/${planId}`).then((res) => res.data);
-
+  api.delete(`/nutritionist/diet-plans/${planId}`).then((r) => r.data);
 export const getMedicalHistory = (patientId) =>
-  api.get(`/nutritionist/patients/${patientId}/history`).then((res) => res.data);
-
+  api.get(`/nutritionist/patients/${patientId}/medical-history`).then((r) => r.data);
 export const getVitals = (patientId) =>
-  api.get(`/nutritionist/patients/${patientId}/vitals`).then((res) => res.data);
-
-export const getNotifications = () =>
-  api.get('/nutritionist/notifications').then((res) => res.data);
-
-export const markNotificationRead = (notificationId) =>
-  api.post(`/nutritionist/notifications/${notificationId}/read`).then((res) => res.data);
+  api.get(`/nutritionist/patients/${patientId}/vitals`).then((r) => r.data);
+export const getNotifications = () => api.get('/nutritionist/notifications').then((r) => r.data);
+export const markNotificationRead = (id) =>
+  api.put(`/nutritionist/notifications/${id}/read`).then((r) => r.data);

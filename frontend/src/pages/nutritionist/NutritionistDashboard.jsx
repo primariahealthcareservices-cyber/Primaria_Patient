@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import DashboardHome from './components/DashboardHome';
 import PatientsTab from './components/PatientsTab';
 import HistoryTab from './components/HistoryTab';
 import ReportsTab from './components/ReportsTab';
@@ -7,6 +8,7 @@ import NotificationsTab from './components/NotificationsTab';
 import './NutritionistDashboard.css';
 
 const TABS = [
+  { key: 'dashboard', label: 'Dashboard' },
   { key: 'patients', label: 'Patients & Diet Plans' },
   { key: 'history', label: 'Medical History' },
   { key: 'reports', label: 'Analytics & Reports' },
@@ -15,10 +17,11 @@ const TABS = [
 
 const NutritionistDashboard = () => {
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('patients');
+  const [activeTab, setActiveTab] = useState('dashboard');
 
   const renderTab = () => {
     switch (activeTab) {
+      case 'dashboard': return <DashboardHome onNavigate={setActiveTab} />;
       case 'patients': return <PatientsTab />;
       case 'history': return <HistoryTab />;
       case 'reports': return <ReportsTab />;
