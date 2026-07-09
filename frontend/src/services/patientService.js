@@ -37,3 +37,43 @@ export const deleteMedicalHistoryEntry = (id) => api.delete(`/patient/medical-hi
 export const getFamilyMembers = () => api.get('/patient/family-members').then((r) => r.data);
 export const addFamilyMember = (data) => api.post('/patient/family-members', data).then((r) => r.data);
 export const deleteFamilyMember = (id) => api.delete(`/patient/family-members/${id}`).then((r) => r.data);
+
+const downloadBlob = async (url, fallbackFilename) => {
+  try {
+    const response = await api.get(url, { responseType: 'blob' });
+    const disposition = response.headers['content-disposition'];
+    let filename = fallbackFilename;
+    if (disposition) {
+      const match = disposition.match(/filename="?([^"]+)"?/);
+      if (match) filename = match[1];
+    }
+    const blobUrl = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (err) {
+    if (err?.response?.data instanceof Blob) {
+      const text = await err.response.data.text();
+      try {
+        const parsed = JSON.parse(text);
+        throw new Error(parsed.msg || 'Download failed');
+      } catch {
+        throw new Error('Download failed');
+      }
+    }
+    throw err;
+  }
+};
+
+export const downloadPrescriptionPdf = (id) =>
+  downloadBlob(`/patient/prescriptions/${id}/pdf`, `prescription_${id}.pdf`);
+
+export const downloadLabReport = (id) =>
+  downloadBlob(`/patient/lab-reports/${id}/download`, `lab_report_${id}.pdf`);
+
+export const downloadRadiologyReport = (id) =>
+  downloadBlob(`/patient/radiology-reports/${id}/download`, `radiology_report_${id}.pdf`);

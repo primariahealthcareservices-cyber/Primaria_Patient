@@ -4,6 +4,13 @@ from ..models import (
     RadiologyReport, DietPlan, VitalSign, Invoice, Notification, Doctor,
     EmergencyContact, PatientAllergy, PatientMedicalHistory, PatientDocument, FamilyMember
 )
+import json
+import io
+from reportlab.lib.pagesizes import letter
+from reportlab.lib import colors
+from reportlab.lib.units import inch
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 def get_patient_by_user_id(user_id):
     return Patient.query.filter_by(user_id=user_id).first()
@@ -31,6 +38,91 @@ def get_invoices(patient_id):
 
 def get_notifications(user_id):
     return Notification.query.filter_by(user_id=user_id).order_by(Notification.created_at.desc()).all()
+
+# ---------------- Single-record lookups (for downloads) ----------------
+
+def get_prescription_by_id(prescription_id, patient_id):
+    return Prescription.query.filter_by(id=prescription_id, patient_id=patient_id).first()
+
+
+def get_lab_report_by_id(report_id, patient_id):
+    return LabReport.query.filter_by(id=report_id, patient_id=patient_id).first()
+
+
+def get_radiology_report_by_id(report_id, patient_id):
+    return RadiologyReport.query.filter_by(id=report_id, patient_id=patient_id).first()
+
+
+# ---------------- Prescription PDF generation ----------------
+
+def generate_prescription_pdf(prescription):
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.75 * inch, bottomMargin=0.75 * inch)
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle('TitleStyle', parent=styles['Title'], fontSize=18, spaceAfter=4)
+    subtitle_style = ParagraphStyle(
+        'SubtitleStyle', parent=styles['Normal'],
+        textColor=colors.HexColor('#6b7280'), fontSize=10, spaceAfter=20,
+    )
+
+    story = [
+        Paragraph("Primaria Hospital", title_style),
+        Paragraph("Prescription", subtitle_style),
+    ]
+
+    patient_name = prescription.patient.user.full_name if prescription.patient and prescription.patient.user else 'Patient'
+    doctor = prescription.doctor
+    doctor_name = doctor.user.full_name if doctor and doctor.user else 'Doctor'
+    doctor_spec = doctor.specialization if doctor else ''
+
+    info_data = [
+        ['Patient Name:', patient_name, 'Date:', prescription.date.isoformat() if prescription.date else '—'],
+        ['Prescribed By:', doctor_name, 'Specialization:', doctor_spec or '—'],
+    ]
+    info_table = Table(info_data, colWidths=[95, 180, 80, 140])
+    info_table.setStyle(TableStyle([
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(info_table)
+    story.append(Spacer(1, 20))
+
+    medicines = json.loads(prescription.medicines) if prescription.medicines else []
+    med_data = [['Medicine', 'Dosage', 'Frequency', 'Duration']]
+    for m in medicines:
+        med_data.append([
+            m.get('name', '—'),
+            m.get('dosage', '—'),
+            m.get('frequency', '—'),
+            m.get('duration', '—'),
+        ])
+
+    med_table = Table(med_data, colWidths=[155, 100, 120, 100])
+    med_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2563eb')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e5e7eb')),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8fafc')]),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(med_table)
+    story.append(Spacer(1, 20))
+
+    if prescription.instructions:
+        story.append(Paragraph(f"<b>Instructions:</b> {prescription.instructions}", styles['Normal']))
+
+    story.append(Spacer(1, 40))
+    story.append(Paragraph("This is a system-generated prescription document.", subtitle_style))
+
+    doc.build(story)
+    buffer.seek(0)
+    return buffer
 
 
 # ---------------- Dashboard helpers ----------------
