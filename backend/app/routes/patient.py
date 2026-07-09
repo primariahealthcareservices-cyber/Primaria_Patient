@@ -4,6 +4,7 @@ from ..models import db, Patient
 from ..utils import role_required
 from ..services import patient_service as svc
 from ..services.patient_service import AppointmentError
+from ..models import db, Patient, User
 
 patient_bp = Blueprint('patient', __name__)
 
@@ -39,8 +40,14 @@ def dashboard():
     if not patient:
         return jsonify({'msg': 'Patient profile could not be verified'}), 404
     user_id = int(get_jwt_identity())
-    return jsonify(svc.get_dashboard_summary(patient, user_id))
+    try:
+        return jsonify(svc.get_dashboard_summary(patient, user_id))
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'msg': f'Dashboard error: {str(e)}'}), 500
 
+
+# Replace the old update_profile route with this:
 
 @patient_bp.route('/profile', methods=['PUT'])
 @role_required('patient')
@@ -50,16 +57,200 @@ def update_profile():
         return jsonify({'msg': 'Patient profile not found'}), 404
 
     data = request.get_json() or {}
-    editable_fields = [
-        'occupation', 'address', 'emergency_contact_name', 'emergency_contact_phone',
-        'insurance_provider', 'insurance_policy_no', 'blood_group', 'dob', 'gender', 'aadhar'
-    ]
-    for field in editable_fields:
-        if field in data:
-            setattr(patient, field, data[field])
-
-    db.session.commit()
+    svc.update_patient_profile(patient, data)
     return jsonify(patient.to_dict())
+
+
+@patient_bp.route('/profile/photo', methods=['PUT'])
+@role_required('patient')
+def update_profile_photo():
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'msg': 'User not found'}), 404
+
+    data = request.get_json() or {}
+    file_url = data.get('file_url')
+    if not file_url:
+        return jsonify({'msg': 'file_url is required'}), 400
+
+    svc.update_profile_photo(user, file_url)
+    return jsonify(user.to_dict())
+
+
+# ---------------- Emergency contacts ----------------
+
+@patient_bp.route('/emergency-contacts', methods=['GET'])
+@role_required('patient')
+def emergency_contacts():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify([])
+    return jsonify([c.to_dict() for c in svc.get_emergency_contacts(patient.id)])
+
+
+@patient_bp.route('/emergency-contacts', methods=['POST'])
+@role_required('patient')
+def add_emergency_contact():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    try:
+        contact = svc.add_emergency_contact(patient.id, request.get_json() or {})
+    except ValueError as e:
+        return jsonify({'msg': str(e)}), 400
+    return jsonify(contact.to_dict()), 201
+
+
+@patient_bp.route('/emergency-contacts/<int:contact_id>', methods=['DELETE'])
+@role_required('patient')
+def remove_emergency_contact(contact_id):
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    if not svc.delete_emergency_contact(contact_id, patient.id):
+        return jsonify({'msg': 'Contact not found'}), 404
+    return jsonify({'msg': 'Deleted'})
+
+
+# ---------------- Allergies ----------------
+
+@patient_bp.route('/allergies', methods=['GET'])
+@role_required('patient')
+def allergies():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify([])
+    return jsonify([a.to_dict() for a in svc.get_allergies(patient.id)])
+
+
+@patient_bp.route('/allergies', methods=['POST'])
+@role_required('patient')
+def add_allergy():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    try:
+        allergy = svc.add_allergy(patient.id, request.get_json() or {})
+    except ValueError as e:
+        return jsonify({'msg': str(e)}), 400
+    return jsonify(allergy.to_dict()), 201
+
+
+@patient_bp.route('/allergies/<int:allergy_id>', methods=['DELETE'])
+@role_required('patient')
+def remove_allergy(allergy_id):
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    if not svc.delete_allergy(allergy_id, patient.id):
+        return jsonify({'msg': 'Allergy not found'}), 404
+    return jsonify({'msg': 'Deleted'})
+
+
+# ---------------- Medical history (patient-reported) ----------------
+
+@patient_bp.route('/medical-history', methods=['GET'])
+@role_required('patient')
+def medical_history_entries():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify([])
+    return jsonify([e.to_dict() for e in svc.get_medical_history_entries(patient.id)])
+
+
+@patient_bp.route('/medical-history', methods=['POST'])
+@role_required('patient')
+def add_medical_history_entry():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    try:
+        entry = svc.add_medical_history_entry(patient.id, request.get_json() or {})
+    except ValueError as e:
+        return jsonify({'msg': str(e)}), 400
+    return jsonify(entry.to_dict()), 201
+
+
+@patient_bp.route('/medical-history/<int:entry_id>', methods=['DELETE'])
+@role_required('patient')
+def remove_medical_history_entry(entry_id):
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    if not svc.delete_medical_history_entry(entry_id, patient.id):
+        return jsonify({'msg': 'Entry not found'}), 404
+    return jsonify({'msg': 'Deleted'})
+
+
+# ---------------- Family members ----------------
+
+@patient_bp.route('/family-members', methods=['GET'])
+@role_required('patient')
+def family_members():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify([])
+    return jsonify([m.to_dict() for m in svc.get_family_members(patient.id)])
+
+
+@patient_bp.route('/family-members', methods=['POST'])
+@role_required('patient')
+def add_family_member():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    try:
+        member = svc.add_family_member(patient.id, request.get_json() or {})
+    except ValueError as e:
+        return jsonify({'msg': str(e)}), 400
+    return jsonify(member.to_dict()), 201
+
+
+@patient_bp.route('/family-members/<int:member_id>', methods=['DELETE'])
+@role_required('patient')
+def remove_family_member(member_id):
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    if not svc.delete_family_member(member_id, patient.id):
+        return jsonify({'msg': 'Family member not found'}), 404
+    return jsonify({'msg': 'Deleted'})
+
+
+# ---------------- Documents ----------------
+
+@patient_bp.route('/documents', methods=['GET'])
+@role_required('patient')
+def documents():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify([])
+    return jsonify([d.to_dict() for d in svc.get_documents(patient.id)])
+
+
+@patient_bp.route('/documents', methods=['POST'])
+@role_required('patient')
+def add_document():
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    try:
+        doc = svc.add_document(patient.id, request.get_json() or {})
+    except ValueError as e:
+        return jsonify({'msg': str(e)}), 400
+    return jsonify(doc.to_dict()), 201
+
+
+@patient_bp.route('/documents/<int:document_id>', methods=['DELETE'])
+@role_required('patient')
+def remove_document(document_id):
+    patient = _get_or_create_patient()
+    if not patient:
+        return jsonify({'msg': 'Patient profile not found'}), 404
+    if not svc.delete_document(document_id, patient.id):
+        return jsonify({'msg': 'Document not found'}), 404
+    return jsonify({'msg': 'Deleted'})
 
 
 @patient_bp.route('/doctors', methods=['GET'])

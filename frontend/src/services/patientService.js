@@ -19,3 +19,21 @@ export const rescheduleAppointment = (id, date) =>
   api.put(`/patient/appointments/${id}/reschedule`, { date }).then((r) => r.data);
 export const cancelAppointment = (id) =>
   api.put(`/patient/appointments/${id}/cancel`).then((r) => r.data);
+export const updateProfilePhoto = (file_url) =>
+  api.put('/patient/profile/photo', { file_url }).then((r) => r.data);
+
+export const getEmergencyContacts = () => api.get('/patient/emergency-contacts').then((r) => r.data);
+export const addEmergencyContact = (data) => api.post('/patient/emergency-contacts', data).then((r) => r.data);
+export const deleteEmergencyContact = (id) => api.delete(`/patient/emergency-contacts/${id}`).then((r) => r.data);
+
+export const getAllergies = () => api.get('/patient/allergies').then((r) => r.data);
+export const addAllergy = (data) => api.post('/patient/allergies', data).then((r) => r.data);
+export const deleteAllergy = (id) => api.delete(`/patient/allergies/${id}`).then((r) => r.data);
+
+export const getMedicalHistoryEntries = () => api.get('/patient/medical-history').then((r) => r.data);
+export const addMedicalHistoryEntry = (data) => api.post('/patient/medical-history', data).then((r) => r.data);
+export const deleteMedicalHistoryEntry = (id) => api.delete(`/patient/medical-history/${id}`).then((r) => r.data);
+
+export const getFamilyMembers = () => api.get('/patient/family-members').then((r) => r.data);
+export const addFamilyMember = (data) => api.post('/patient/family-members', data).then((r) => r.data);
+export const deleteFamilyMember = (id) => api.delete(`/patient/family-members/${id}`).then((r) => r.data);

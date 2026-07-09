@@ -20,7 +20,18 @@ const DashboardHome = ({ onNavigate }) => {
   useEffect(() => {
     getDashboardSummary()
       .then(setData)
-      .catch(() => setError('Could not load your dashboard'))
+      .catch((err) => {
+        console.error('Dashboard load failed:', err);
+        const serverMsg = err?.response?.data?.msg;
+        const status = err?.response?.status;
+        setError(
+          serverMsg
+            ? `Could not load your dashboard: ${serverMsg}`
+            : status
+              ? `Could not load your dashboard (server returned ${status}). Check the backend console for details.`
+              : 'Could not load your dashboard. Check your network connection or the backend server.'
+        );
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -28,47 +39,53 @@ const DashboardHome = ({ onNavigate }) => {
   if (error) return <p className="state-text error">{error}</p>;
   if (!data) return null;
 
-  const { stats, next_appointment, next_due_invoice, latest_vitals,
-    recent_prescriptions, recent_lab_reports, recent_notifications, activity_timeline } = data;
+  const stats = data.stats || {};
+  const next_appointment = data.next_appointment || null;
+  const next_due_invoice = data.next_due_invoice || null;
+  const latest_vitals = data.latest_vitals || null;
+  const recent_prescriptions = data.recent_prescriptions || [];
+  const recent_lab_reports = data.recent_lab_reports || [];
+  const recent_notifications = data.recent_notifications || [];
+  const activity_timeline = data.activity_timeline || [];
 
   return (
     <div className="dashboard-home">
       {/* Stat cards */}
       <div className="stats-grid">
-        <StatCard icon="🆔" label="Patient ID" value={data.patient_display_id} />
+        <StatCard icon="🆔" label="Patient ID" value={data.patient_display_id ?? '—'} />
         <StatCard
           icon="📅"
           label="Upcoming Appointments"
-          value={stats.upcoming_appointments_count}
+          value={stats.upcoming_appointments_count ?? 0}
           sub={next_appointment ? `Next: ${new Date(next_appointment.date).toLocaleString()}` : 'None scheduled'}
         />
         <StatCard
           icon="💊"
           label="Active Prescriptions"
-          value={stats.active_prescriptions_count}
+          value={stats.active_prescriptions_count ?? 0}
         />
         <StatCard
           icon="🧪"
           label="Lab Reports"
-          value={stats.lab_reports_count}
-          sub={`${stats.lab_reports_pending} Pending`}
+          value={stats.lab_reports_count ?? 0}
+          sub={`${stats.lab_reports_pending ?? 0} Pending`}
         />
         <StatCard
           icon="🩻"
           label="Radiology Reports"
-          value={stats.radiology_reports_count}
-          sub={`${stats.radiology_reports_pending} Pending`}
+          value={stats.radiology_reports_count ?? 0}
+          sub={`${stats.radiology_reports_pending ?? 0} Pending`}
         />
         <StatCard
           icon="💰"
           label="Pending Bills"
-          value={`₹${stats.pending_bills_total.toFixed(2)}`}
+          value={`₹${(stats.pending_bills_total ?? 0).toFixed(2)}`}
           sub={next_due_invoice ? `Due ${next_due_invoice.date}` : 'All settled'}
         />
         <StatCard
           icon="🔔"
           label="Notifications"
-          value={stats.unread_notifications}
+          value={stats.unread_notifications ?? 0}
           sub="Unread messages"
         />
         {latest_vitals && (
@@ -130,7 +147,7 @@ const DashboardHome = ({ onNavigate }) => {
                     <strong>Dr. {rx.doctor_name}</strong>
                     <span className="muted">{rx.date}</span>
                   </div>
-                  <p>{rx.medicines.map((m) => m.name).join(', ')}</p>
+                  <p>{(rx.medicines || []).map((m) => m.name).join(', ')}</p>
                 </div>
               ))}
             </div>

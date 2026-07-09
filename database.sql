@@ -192,6 +192,78 @@ CREATE INDEX idx_appointment_date ON appointments(date);
 CREATE INDEX idx_appointment_patient ON appointments(patient_id);
 CREATE INDEX idx_appointment_doctor ON appointments(doctor_id);
 
+
+ALTER TABLE users
+    ADD COLUMN profile_photo_url VARCHAR(255) AFTER phone;
+ALTER TABLE patients
+    ADD COLUMN marital_status ENUM('single','married','divorced','widowed') AFTER gender,
+    ADD COLUMN nationality VARCHAR(50) DEFAULT 'Indian' AFTER marital_status,
+    ADD COLUMN preferred_language VARCHAR(50) DEFAULT 'English' AFTER nationality,
+    ADD COLUMN alternate_phone VARCHAR(20) AFTER emergency_contact_phone,
+    ADD COLUMN city VARCHAR(100) AFTER address,
+    ADD COLUMN state VARCHAR(100) AFTER city,
+    ADD COLUMN pincode VARCHAR(10) AFTER state,
+    ADD COLUMN height_cm FLOAT AFTER pincode,
+    ADD COLUMN weight_kg FLOAT AFTER height_cm,
+    ADD COLUMN smoking_status ENUM('never','former','current') DEFAULT 'never' AFTER weight_kg,
+    ADD COLUMN alcohol_use ENUM('never','occasional','regular') DEFAULT 'never' AFTER smoking_status,
+    ADD COLUMN organ_donor BOOLEAN DEFAULT FALSE AFTER alcohol_use,
+    ADD COLUMN preferred_contact_method ENUM('email','sms','call','whatsapp') DEFAULT 'email' AFTER organ_donor,
+    ADD COLUMN email_notifications_enabled BOOLEAN DEFAULT TRUE AFTER preferred_contact_method,
+    ADD COLUMN sms_notifications_enabled BOOLEAN DEFAULT TRUE AFTER email_notifications_enabled,
+    ADD COLUMN id_proof_type ENUM('aadhar','pan','passport','voter_id','driving_license') DEFAULT 'aadhar' AFTER aadhar,
+    ADD COLUMN insurance_expiry DATE AFTER insurance_policy_no,
+    ADD COLUMN insurance_coverage_amount DECIMAL(12,2) AFTER insurance_expiry;
+
+CREATE TABLE IF NOT EXISTS emergency_contacts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    relationship VARCHAR(50),
+    phone VARCHAR(20) NOT NULL,
+    is_primary BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS patient_allergies (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    allergen VARCHAR(150) NOT NULL,
+    reaction VARCHAR(255),
+    severity ENUM('mild','moderate','severe') DEFAULT 'mild',
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS patient_medical_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    category ENUM('chronic_condition','past_surgery','family_history') NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    date_occurred DATE,
+    notes TEXT,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS patient_documents (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    document_type ENUM('aadhar','pan','passport','voter_id','driving_license','insurance_card','other') NOT NULL,
+    file_url VARCHAR(255) NOT NULL,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS family_members (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    relationship VARCHAR(50),
+    dob DATE,
+    gender ENUM('M','F','O'),
+    linked_patient_id INT,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (linked_patient_id) REFERENCES patients(id) ON DELETE SET NULL
+);
 -- ===================================================
 -- USERS  (password for ALL accounts below is: password123)
 -- This is a genuine Werkzeug pbkdf2:sha256 hash — check_password_hash() can read it.

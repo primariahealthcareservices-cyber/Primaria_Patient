@@ -15,6 +15,7 @@ class User(db.Model):
     role = db.Column(db.String(50), nullable=False)
     full_name = db.Column(db.String(255), nullable=False)
     phone = db.Column(db.String(20))
+    profile_photo_url = db.Column(db.String(255))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def set_password(self, password):
@@ -30,9 +31,9 @@ class User(db.Model):
             'role': self.role,
             'full_name': self.full_name,
             'phone': self.phone,
+            'profile_photo_url': self.profile_photo_url,
             'created_at': self.created_at.isoformat() if self.created_at else None,
         }
-
 
 class Patient(db.Model):
     __tablename__ = 'patients'
@@ -41,15 +42,33 @@ class Patient(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False)
     dob = db.Column(db.Date)
     gender = db.Column(db.String(1))
+    marital_status = db.Column(db.String(20))
+    nationality = db.Column(db.String(50), default='Indian')
+    preferred_language = db.Column(db.String(50), default='English')
     blood_group = db.Column(db.String(10))
     aadhar = db.Column(db.String(20))
+    id_proof_type = db.Column(db.String(20), default='aadhar')
     occupation = db.Column(db.String(100))
     referred_by = db.Column(db.String(100))
     emergency_contact_name = db.Column(db.String(100))
     emergency_contact_phone = db.Column(db.String(20))
+    alternate_phone = db.Column(db.String(20))
     address = db.Column(db.String(255))
+    city = db.Column(db.String(100))
+    state = db.Column(db.String(100))
+    pincode = db.Column(db.String(10))
+    height_cm = db.Column(db.Float)
+    weight_kg = db.Column(db.Float)
+    smoking_status = db.Column(db.String(20), default='never')
+    alcohol_use = db.Column(db.String(20), default='never')
+    organ_donor = db.Column(db.Boolean, default=False)
+    preferred_contact_method = db.Column(db.String(20), default='email')
+    email_notifications_enabled = db.Column(db.Boolean, default=True)
+    sms_notifications_enabled = db.Column(db.Boolean, default=True)
     insurance_provider = db.Column(db.String(150))
     insurance_policy_no = db.Column(db.String(100))
+    insurance_expiry = db.Column(db.Date)
+    insurance_coverage_amount = db.Column(db.Numeric(12, 2))
 
     user = db.relationship('User', backref='patient_profile')
 
@@ -60,17 +79,36 @@ class Patient(db.Model):
             'name': self.user.full_name if self.user else None,
             'email': self.user.email if self.user else None,
             'phone': self.user.phone if self.user else None,
+            'profile_photo_url': self.user.profile_photo_url if self.user else None,
             'dob': self.dob.isoformat() if self.dob else None,
             'gender': self.gender,
+            'marital_status': self.marital_status,
+            'nationality': self.nationality,
+            'preferred_language': self.preferred_language,
             'blood_group': self.blood_group,
             'aadhar': self.aadhar,
+            'id_proof_type': self.id_proof_type,
             'occupation': self.occupation,
             'referred_by': self.referred_by,
             'emergency_contact_name': self.emergency_contact_name,
             'emergency_contact_phone': self.emergency_contact_phone,
+            'alternate_phone': self.alternate_phone,
             'address': self.address,
+            'city': self.city,
+            'state': self.state,
+            'pincode': self.pincode,
+            'height_cm': self.height_cm,
+            'weight_kg': self.weight_kg,
+            'smoking_status': self.smoking_status,
+            'alcohol_use': self.alcohol_use,
+            'organ_donor': self.organ_donor,
+            'preferred_contact_method': self.preferred_contact_method,
+            'email_notifications_enabled': self.email_notifications_enabled,
+            'sms_notifications_enabled': self.sms_notifications_enabled,
             'insurance_provider': self.insurance_provider,
             'insurance_policy_no': self.insurance_policy_no,
+            'insurance_expiry': self.insurance_expiry.isoformat() if self.insurance_expiry else None,
+            'insurance_coverage_amount': float(self.insurance_coverage_amount) if self.insurance_coverage_amount is not None else None,
         }
 
 
@@ -103,6 +141,112 @@ class Doctor(db.Model):
             'consultation_fee': float(self.consultation_fee) if self.consultation_fee is not None else None,
         }
 
+class EmergencyContact(db.Model):
+    __tablename__ = 'emergency_contacts'
+
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    relationship = db.Column(db.String(50))
+    phone = db.Column(db.String(20), nullable=False)
+    is_primary = db.Column(db.Boolean, default=False)
+
+    patient = db.relationship('Patient', backref='emergency_contacts')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'relationship': self.relationship,
+            'phone': self.phone,
+            'is_primary': self.is_primary,
+        }
+
+
+class PatientAllergy(db.Model):
+    __tablename__ = 'patient_allergies'
+
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
+    allergen = db.Column(db.String(150), nullable=False)
+    reaction = db.Column(db.String(255))
+    severity = db.Column(db.String(20), default='mild')
+
+    patient = db.relationship('Patient', backref='allergies')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'allergen': self.allergen,
+            'reaction': self.reaction,
+            'severity': self.severity,
+        }
+
+
+class PatientMedicalHistory(db.Model):
+    __tablename__ = 'patient_medical_history'
+
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
+    category = db.Column(db.String(30), nullable=False)  # chronic_condition | past_surgery | family_history
+    description = db.Column(db.String(255), nullable=False)
+    date_occurred = db.Column(db.Date)
+    notes = db.Column(db.Text)
+
+    patient = db.relationship('Patient', backref='medical_history_entries')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'category': self.category,
+            'description': self.description,
+            'date_occurred': self.date_occurred.isoformat() if self.date_occurred else None,
+            'notes': self.notes,
+        }
+
+
+class PatientDocument(db.Model):
+    __tablename__ = 'patient_documents'
+
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
+    document_type = db.Column(db.String(30), nullable=False)
+    file_url = db.Column(db.String(255), nullable=False)
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    patient = db.relationship('Patient', backref='documents')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'document_type': self.document_type,
+            'file_url': self.file_url,
+            'uploaded_at': self.uploaded_at.isoformat() if self.uploaded_at else None,
+        }
+
+
+class FamilyMember(db.Model):
+    __tablename__ = 'family_members'
+
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    relationship = db.Column(db.String(50))
+    dob = db.Column(db.Date)
+    gender = db.Column(db.String(1))
+    linked_patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'))
+
+    patient = db.relationship('Patient', foreign_keys=[patient_id], backref='family_members')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'relationship': self.relationship,
+            'dob': self.dob.isoformat() if self.dob else None,
+            'gender': self.gender,
+            'linked_patient_id': self.linked_patient_id,
+        }
 
 class Nutritionist(db.Model):
     __tablename__ = 'nutritionists'

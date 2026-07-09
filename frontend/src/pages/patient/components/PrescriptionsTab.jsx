@@ -26,7 +26,10 @@ const PrescriptionsTab = () => {
               </div>
               <ul className="medicine-list">
                 {rx.medicines.map((m, i) => (
-                  <li key={i}>{m.name} — {m.dosage}, {m.frequency}, {m.duration}</li>
+                  // <li key={i}>{m.name} — {m.dosage}, {m.frequency}, {m.duration}</li>
+                  <li key={i}>
+    {m.name}
+</li>
                 ))}
               </ul>
               {rx.instructions && <p className="muted">Instructions: {rx.instructions}</p>}

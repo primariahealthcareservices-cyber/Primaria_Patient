@@ -1,7 +1,8 @@
 from datetime import datetime
 from ..models import (
     db, Patient, Appointment, Prescription, LabReport,
-    RadiologyReport, DietPlan, VitalSign, Invoice, Notification, Doctor
+    RadiologyReport, DietPlan, VitalSign, Invoice, Notification, Doctor,
+    EmergencyContact, PatientAllergy, PatientMedicalHistory, PatientDocument, FamilyMember
 )
 
 def get_patient_by_user_id(user_id):
@@ -205,6 +206,202 @@ def get_available_doctors(department=None):
 def get_departments():
     rows = db.session.query(Doctor.department).distinct().all()
     return [r[0] for r in rows if r[0]]
+
+
+
+# ---------------- Profile: editable core fields ----------------
+
+PROFILE_EDITABLE_FIELDS = [
+    'occupation', 'address', 'city', 'state', 'pincode',
+    'emergency_contact_name', 'emergency_contact_phone', 'alternate_phone',
+    'insurance_provider', 'insurance_policy_no', 'insurance_expiry', 'insurance_coverage_amount',
+    'blood_group', 'dob', 'gender', 'aadhar', 'id_proof_type',
+    'marital_status', 'nationality', 'preferred_language',
+    'height_cm', 'weight_kg', 'smoking_status', 'alcohol_use', 'organ_donor',
+    'preferred_contact_method', 'email_notifications_enabled', 'sms_notifications_enabled',
+]
+
+PROFILE_DATE_FIELDS = {'dob', 'insurance_expiry'}
+
+
+def update_patient_profile(patient, data):
+    for field in PROFILE_EDITABLE_FIELDS:
+        if field not in data:
+            continue
+        value = data[field]
+        if field in PROFILE_DATE_FIELDS and value:
+            try:
+                value = datetime.fromisoformat(value).date()
+            except ValueError:
+                continue
+        setattr(patient, field, value)
+    db.session.commit()
+    return patient
+
+
+# ---------------- Emergency contacts ----------------
+
+def get_emergency_contacts(patient_id):
+    return EmergencyContact.query.filter_by(patient_id=patient_id).all()
+
+
+def add_emergency_contact(patient_id, data):
+    contact = EmergencyContact(
+        patient_id=patient_id,
+        name=data.get('name'),
+        relationship=data.get('relationship'),
+        phone=data.get('phone'),
+        is_primary=bool(data.get('is_primary', False)),
+    )
+    if not contact.name or not contact.phone:
+        raise ValueError('Name and phone are required')
+    db.session.add(contact)
+    db.session.commit()
+    return contact
+
+
+def delete_emergency_contact(contact_id, patient_id):
+    contact = EmergencyContact.query.filter_by(id=contact_id, patient_id=patient_id).first()
+    if not contact:
+        return False
+    db.session.delete(contact)
+    db.session.commit()
+    return True
+
+
+# ---------------- Allergies ----------------
+
+def get_allergies(patient_id):
+    return PatientAllergy.query.filter_by(patient_id=patient_id).all()
+
+
+def add_allergy(patient_id, data):
+    allergy = PatientAllergy(
+        patient_id=patient_id,
+        allergen=data.get('allergen'),
+        reaction=data.get('reaction'),
+        severity=data.get('severity', 'mild'),
+    )
+    if not allergy.allergen:
+        raise ValueError('Allergen is required')
+    db.session.add(allergy)
+    db.session.commit()
+    return allergy
+
+
+def delete_allergy(allergy_id, patient_id):
+    allergy = PatientAllergy.query.filter_by(id=allergy_id, patient_id=patient_id).first()
+    if not allergy:
+        return False
+    db.session.delete(allergy)
+    db.session.commit()
+    return True
+
+
+# ---------------- Medical history (patient-reported) ----------------
+
+def get_medical_history_entries(patient_id):
+    return PatientMedicalHistory.query.filter_by(patient_id=patient_id).all()
+
+
+def add_medical_history_entry(patient_id, data):
+    entry = PatientMedicalHistory(
+        patient_id=patient_id,
+        category=data.get('category'),
+        description=data.get('description'),
+        notes=data.get('notes'),
+    )
+    if data.get('date_occurred'):
+        try:
+            entry.date_occurred = datetime.fromisoformat(data['date_occurred']).date()
+        except ValueError:
+            pass
+    if entry.category not in ('chronic_condition', 'past_surgery', 'family_history'):
+        raise ValueError('Invalid category')
+    if not entry.description:
+        raise ValueError('Description is required')
+    db.session.add(entry)
+    db.session.commit()
+    return entry
+
+
+def delete_medical_history_entry(entry_id, patient_id):
+    entry = PatientMedicalHistory.query.filter_by(id=entry_id, patient_id=patient_id).first()
+    if not entry:
+        return False
+    db.session.delete(entry)
+    db.session.commit()
+    return True
+
+
+# ---------------- Family members ----------------
+
+def get_family_members(patient_id):
+    return FamilyMember.query.filter_by(patient_id=patient_id).all()
+
+
+def add_family_member(patient_id, data):
+    member = FamilyMember(
+        patient_id=patient_id,
+        name=data.get('name'),
+        relationship=data.get('relationship'),
+        gender=data.get('gender'),
+    )
+    if data.get('dob'):
+        try:
+            member.dob = datetime.fromisoformat(data['dob']).date()
+        except ValueError:
+            pass
+    if not member.name:
+        raise ValueError('Name is required')
+    db.session.add(member)
+    db.session.commit()
+    return member
+
+
+def delete_family_member(member_id, patient_id):
+    member = FamilyMember.query.filter_by(id=member_id, patient_id=patient_id).first()
+    if not member:
+        return False
+    db.session.delete(member)
+    db.session.commit()
+    return True
+
+
+# ---------------- Documents ----------------
+
+def get_documents(patient_id):
+    return PatientDocument.query.filter_by(patient_id=patient_id).order_by(PatientDocument.uploaded_at.desc()).all()
+
+
+def add_document(patient_id, data):
+    doc = PatientDocument(
+        patient_id=patient_id,
+        document_type=data.get('document_type'),
+        file_url=data.get('file_url'),
+    )
+    if not doc.document_type or not doc.file_url:
+        raise ValueError('document_type and file_url are required')
+    db.session.add(doc)
+    db.session.commit()
+    return doc
+
+
+def delete_document(document_id, patient_id):
+    doc = PatientDocument.query.filter_by(id=document_id, patient_id=patient_id).first()
+    if not doc:
+        return False
+    db.session.delete(doc)
+    db.session.commit()
+    return True
+
+
+# ---------------- Profile photo ----------------
+
+def update_profile_photo(user, file_url):
+    user.profile_photo_url = file_url
+    db.session.commit()
+    return user
 
 
 # ---------------- Appointment booking / management ----------------
