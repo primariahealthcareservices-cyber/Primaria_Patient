@@ -394,3 +394,64 @@ INSERT INTO notifications (user_id, title, message, is_read) VALUES
 (8,'Lab Report','Your lab report is ready.',1),
 (4,'New Appointment','You have a new appointment.',0),
 (6,'Diet Plan Assigned','New patient assigned.',0);
+
+UPDATE prescriptions SET medicines = '[{"name":"Aspirin","dosage":"75mg","frequency":"Once daily","duration":"30 days"},{"name":"Atorvastatin","dosage":"10mg","frequency":"Once daily","duration":"30 days"}]' WHERE id = 1;
+UPDATE prescriptions SET medicines = '[{"name":"Paracetamol","dosage":"500mg","frequency":"Every 6 hours","duration":"3 days"}]' WHERE id = 2;
+UPDATE prescriptions SET medicines = '[{"name":"Dolo 650","dosage":"650mg","frequency":"Twice daily","duration":"3 days"}]' WHERE id = 3;
+
+INSERT INTO diet_plans (patient_id, nutritionist_id, disease, time_slot, food_item, quantity, comments)
+VALUES 
+(1, 1, 'Heart Disease', 'Snack', 'Walnuts', '1 Handful', 'Unsalted'),
+(1, 1, 'Heart Disease', 'Dinner', 'Grilled Salmon', '150g', 'Rich in Omega-3'),
+(1, 1, 'Heart Disease', 'Bedtime', 'Warm Skimmed Milk', '1 Glass', 'No Sugar'),
+(1, 1, 'Heart Disease', 'Breakfast', 'Egg Whites', '2 Nos', 'Boiled'),
+(1, 1, 'Heart Disease', 'Lunch', 'Mixed Vegetable Salad', '1 Large Bowl', 'Olive oil dressing'),
+(1, 1, 'Heart Disease', 'Snack', 'Green Tea', '1 Cup', 'Antioxidant rich');
+
+INSERT INTO invoices (patient_id, description, amount, status, date)
+VALUES 
+(1, 'Blood Profile Test (Lipid & CBC)', 1200.00, 'paid', '2026-07-08'),
+(1, 'Electrocardiogram (ECG)', 800.00, 'paid', '2026-07-09'),
+(1, 'Dietitian Consultation Fee', 500.00, 'paid', '2026-07-09'),
+(1, 'Echocardiogram (ECHO)', 3500.00, 'pending', '2026-07-10'),
+(1, 'Pharmacy - Cardiac Medications', 2450.50, 'paid', '2026-07-10'),
+(1, 'Follow-up Cardiology Visit', 1000.00, 'pending', '2026-07-10');
+
+INSERT INTO radiology_reports (patient_id, doctor_id, scan_type, findings, status, file_url, date)
+VALUES 
+(1, 1, 'CT Calcium Scoring', 'Mild calcification observed in left anterior descending artery.', 'completed', 'uploads/ct_calcium_01.pdf', '2026-07-08'),
+(1, 1, 'Echocardiogram (ECHO)', 'Left ventricular ejection fraction at 55%. Normal valvular structure.', 'completed', 'uploads/echo_report_12.pdf', '2026-07-09'),
+(1, 1, 'Carotid Ultrasound', 'No significant plaque or stenosis detected in carotid arteries.', 'completed', 'uploads/carotid_ultra.pdf', '2026-07-09'),
+(1, 1, 'Cardiac MRI', 'Images captured. Pending formal review by senior radiologist.', 'pending', NULL, '2026-07-10'),
+(1, 1, 'Abdominal Ultrasound', 'Normal size and echotexture of liver, kidneys, and spleen.', 'completed', 'uploads/abd_ultra_55.pdf', '2026-07-10'),
+(1, 1, 'Myocardial Perfusion Scan', 'Stress test scheduled. Report generation awaited.', 'pending', NULL, '2026-07-10');
+
+INSERT INTO lab_reports (patient_id, doctor_id, test_name, result, status, file_url, date)
+VALUES 
+(1, 1, 'Lipid Profile', 'Total Cholesterol: 210 mg/dL (High), HDL: 42 mg/dL, LDL: 135 mg/dL', 'completed', 'uploads/lipid_report.pdf', '2026-07-08'),
+(1, 1, 'HbA1c (Glycated Haemoglobin)', '6.1% - Prediabetic range', 'completed', 'uploads/hba1c_02.pdf', '2026-07-08'),
+(1, 1, 'Kidney Function Test (KFT)', 'Serum Creatinine: 0.9 mg/dL, Blood Urea: 24 mg/dL (Normal)', 'completed', 'uploads/kft_pat1.pdf', '2026-07-09'),
+(1, 1, 'Liver Function Test (LFT)', 'SGOT: 28 U/L, SGPT: 32 U/L (Normal)', 'completed', 'uploads/lft_pat1.pdf', '2026-07-09'),
+(1, 1, 'Thyroid Profile (T3, T4, TSH)', 'TSH: 2.4 uIU/mL (Normal)', 'completed', 'uploads/tsh_report.pdf', '2026-07-09'),
+(1, 1, 'Serum Electrolytes', 'Sodium: 139 mEq/L, Potassium: 4.1 mEq/L', 'completed', 'uploads/electrolytes.pdf', '2026-07-10'),
+(1, 1, 'Cardiac Troponin I (cTnI)', 'Sample collected. Processing in pathology lab.', 'pending', NULL, '2026-07-10'),
+(1, 1, 'Vitamin D3 & B12 Panel', 'Awaiting laboratory analyzer results.', 'pending', NULL, '2026-07-10');
+
+INSERT INTO prescriptions (patient_id, doctor_id, medicines, instructions, date)
+VALUES 
+(1, 1, '[{"name":"Metoprolol"},{"name":"Clopidogrel"}]', 'Take once daily after breakfast. Do not crush.', '2026-07-08'),
+(1, 1, '[{"name":"Ramipril"}]', 'Take once daily at bedtime. Monitor blood pressure weekly.', '2026-07-09'),
+(1, 1, '[{"name":"Metformin"},{"name":"Glimepiride"}]', 'Take twice daily before meals (Breakfast and Dinner).', '2026-07-09'),
+(1, 1, '[{"name":"Multivitamin"},{"name":"Omega-3 Fish Oil"}]', 'Take once daily after lunch.', '2026-07-10'),
+(1, 1, '[{"name":"Pantoprazole"}]', 'Take once daily in the morning, 30 minutes before breakfast.', '2026-07-10'),
+(1, 1, '[{"name":"Nitroglycerin (as needed)"}]', 'Place under tongue during acute chest pain. Call emergency immediately if pain persists.', '2026-07-10');
+
+INSERT INTO vital_signs (patient_id, recorded_by, blood_pressure, heart_rate, blood_glucose, bmi, oxygen_saturation, temperature, date)
+VALUES 
+(1, 1, '130/85', 78, 145.2, 26.4, 98.0, 98.6, '2026-07-08 09:30:00'),
+(1, 1, '128/82', 74, 110.5, 26.4, 99.0, 98.4, '2026-07-08 17:15:00'),
+(1, 1, '135/88', 82, 160.0, 26.3, 97.5, 99.1, '2026-07-09 08:00:00'),
+(1, 1, '122/80', 71, 115.3, 26.3, 98.5, 98.2, '2026-07-09 20:00:00'),
+(1, 1, '140/90', 85, 165.8, 26.3, 96.8, 98.9, '2026-07-10 07:30:00'),
+(1, 1, '125/82', 76, 122.0, 26.2, 98.2, 98.5, '2026-07-10 13:00:00'),
+(1, 1, '120/78', 72, 108.4, 26.2, 99.0, 98.1, '2026-07-10 18:45:00');
