@@ -76,6 +76,51 @@ def mark_notification_read(notification_id, user_id):
     return notif
 
 
+# ---------------- Profile ----------------
+
+def get_nutritionist_profile(nutritionist):
+    user = getattr(nutritionist, 'user', None)
+    return {
+        'id': nutritionist.id,
+        'user_id': nutritionist.user_id,
+        'name': user.full_name if user else None,
+        'email': user.email if user else None,
+        'phone': user.phone if user else None,
+        'qualification': nutritionist.qualification,
+        'specialization': nutritionist.specialization,
+        'license_no': nutritionist.license_no,
+        'years_experience': nutritionist.years_experience,
+    }
+
+
+# Fields on the Nutritionist table itself that are safe to edit directly.
+_NUTRITIONIST_EDITABLE_FIELDS = ('qualification', 'specialization', 'license_no', 'years_experience')
+
+# Fields that actually live on the related User row.
+_USER_EDITABLE_FIELDS = ('full_name', 'phone')
+
+
+def update_nutritionist_profile(nutritionist, data):
+    for field in _NUTRITIONIST_EDITABLE_FIELDS:
+        if field in data:
+            value = data.get(field)
+            if field == 'years_experience' and value not in (None, ''):
+                try:
+                    value = int(value)
+                except (TypeError, ValueError):
+                    continue
+            setattr(nutritionist, field, value)
+
+    user = getattr(nutritionist, 'user', None)
+    if user:
+        for field in _USER_EDITABLE_FIELDS:
+            if field in data:
+                setattr(user, field, data.get(field))
+
+    db.session.commit()
+    return get_nutritionist_profile(nutritionist)
+
+
 # ---------------- Dashboard helpers ----------------
 
 def _bp_is_high(bp_str):

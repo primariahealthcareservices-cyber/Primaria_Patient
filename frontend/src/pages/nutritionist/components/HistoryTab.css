@@ -1,0 +1,75 @@
+/* frontend/src/pages/nutritionist/components/HistoryTab.css */
+
+.history-tab-heading {
+  margin: 0 0 1.1rem;
+}
+
+.history-tab-heading h2 {
+  font-family: var(--nd-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.history-tab-heading p {
+  margin: 0;
+  color: var(--nd-text-secondary);
+  font-size: 0.9rem;
+}
+
+.patient-card-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: block;
+}
+
+.patient-card-phone {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: var(--nd-text-secondary);
+}
+
+.history-content {
+  margin-top: 1.6rem;
+}
+
+.history-content-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.history-content-heading h3 {
+  font-family: var(--nd-font-display);
+  font-weight: 600;
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.record-item {
+  background: var(--nd-bg-page);
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--nd-radius-md);
+  margin-bottom: 0.85rem;
+  border-left: 4px solid var(--nd-primary-light);
+}
+
+.record-item strong {
+  font-family: var(--nd-font-mono);
+  font-size: 0.78rem;
+  color: var(--nd-primary-dark);
+  letter-spacing: 0.02em;
+}
+
+.record-item p {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--nd-text);
+}
+
+.record-item p strong {
+  font-family: var(--nd-font-body);
+  color: var(--nd-text-secondary);
+  font-size: 0.9rem;
+} 

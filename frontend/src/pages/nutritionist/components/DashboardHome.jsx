@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getDashboardSummary } from '../../../services/nutritionistService';
+import './DashboardHome.css';
 
 const StatCard = ({ icon, label, value, sub }) => (
   <div className="stat-card">
@@ -32,6 +33,13 @@ const DashboardHome = ({ onNavigate }) => {
 
   return (
     <div className="dashboard-home">
+      <div className="dashboard-home-intro">
+        <div>
+          <h2>Overview</h2>
+          <p>A snapshot of your patients and their nutrition plans today.</p>
+        </div>
+      </div>
+
       {/* Stat cards */}
       <div className="stats-grid">
         <StatCard
@@ -49,7 +57,7 @@ const DashboardHome = ({ onNavigate }) => {
           icon="⚖"
           label="Average BMI"
           value={stats.average_bmi ?? '—'}
-          sub={stats.average_bmi ? (stats.average_bmi < 25 ? 'Normal Range' : 'Above Normal') : 'No data yet'}
+          sub={stats.average_bmi ? (stats.average_bmi < 25 ? 'Normal range' : 'Above normal') : 'No data yet'}
         />
         <StatCard
           icon="🩺"
@@ -81,7 +89,7 @@ const DashboardHome = ({ onNavigate }) => {
                 <div className="list-item" key={p.id}>
                   <div className="list-item-header">
                     <strong>{p.name}</strong>
-                    <span className="badge badge-pending">Review</span>
+                    <span className="badge badge-risk">Review</span>
                   </div>
                   <p className="muted">
                     BMI: {p.bmi ?? '—'} · BP: {p.blood_pressure ?? '—'} · Glucose: {p.blood_glucose ?? '—'}
@@ -106,7 +114,11 @@ const DashboardHome = ({ onNavigate }) => {
                     <span className="muted">{e.time_slot}</span>
                   </div>
                   <p>{e.food_item} — {e.quantity}</p>
-                  {e.disease && <p className="muted">Condition: {e.disease}</p>}
+                  {e.disease && (
+                    <div className="diet-entry-meta">
+                      <span className="badge badge-info">{e.disease}</span>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

@@ -94,3 +94,23 @@ def mark_read(notification_id):
     if not notif:
         return jsonify({'msg': 'Notification not found'}), 404
     return jsonify(notif.to_dict())
+
+
+@nutritionist_bp.route('/profile', methods=['GET'])
+@role_required('nutritionist')
+def profile():
+    nutritionist = _get_or_create_nutritionist()
+    if not nutritionist:
+        return jsonify({'msg': 'Nutritionist profile could not be verified'}), 404
+    return jsonify(svc.get_nutritionist_profile(nutritionist))
+
+
+@nutritionist_bp.route('/profile', methods=['PUT'])
+@role_required('nutritionist')
+def update_profile():
+    nutritionist = _get_or_create_nutritionist()
+    if not nutritionist:
+        return jsonify({'msg': 'Nutritionist profile could not be verified'}), 404
+    data = request.get_json() or {}
+    updated = svc.update_nutritionist_profile(nutritionist, data)
+    return jsonify(updated)

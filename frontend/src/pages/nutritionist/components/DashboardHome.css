@@ -1,0 +1,126 @@
+/* frontend/src/pages/nutritionist/components/DashboardHome.css */
+
+.dashboard-home {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.dashboard-home-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: -0.4rem;
+}
+
+.dashboard-home-intro h2 {
+  font-family: var(--nd-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--nd-text);
+}
+
+.dashboard-home-intro p {
+  margin: 0;
+  color: var(--nd-text-secondary);
+  font-size: 0.9rem;
+}
+
+/* ---------- Stat cards ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  background: var(--nd-bg-surface);
+  border: 1px solid var(--nd-border);
+  border-radius: var(--nd-radius-lg);
+  padding: 1.15rem;
+  box-shadow: var(--nd-shadow-sm);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.stat-card:hover {
+  box-shadow: var(--nd-shadow-md);
+  transform: translateY(-2px);
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--nd-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  background: var(--nd-primary-soft);
+}
+
+.stat-card:nth-child(2) .stat-icon { background: var(--nd-accent-soft); }
+.stat-card:nth-child(3) .stat-icon { background: var(--nd-info-soft); }
+.stat-card:nth-child(4) .stat-icon { background: var(--nd-danger-soft); }
+.stat-card:nth-child(5) .stat-icon { background: var(--nd-success-soft); }
+.stat-card:nth-child(6) .stat-icon { background: var(--nd-primary-soft); }
+
+.stat-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stat-value {
+  font-family: var(--nd-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--nd-text);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--nd-text-secondary);
+  margin-top: 3px;
+}
+
+.stat-sub {
+  font-size: 0.72rem;
+  color: var(--nd-text-muted);
+  margin-top: 2px;
+}
+
+/* ---------- Two column layout ---------- */
+.dashboard-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+}
+
+/* ---------- Quick actions ---------- */
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.quick-actions-grid .btn {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+/* ---------- Diet entry list items ---------- */
+.diet-entry-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}

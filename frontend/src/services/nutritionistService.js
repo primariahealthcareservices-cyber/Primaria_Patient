@@ -15,3 +15,5 @@ export const getVitals = (patientId) =>
 export const getNotifications = () => api.get('/nutritionist/notifications').then((r) => r.data);
 export const markNotificationRead = (id) =>
   api.put(`/nutritionist/notifications/${id}/read`).then((r) => r.data);
+export const getProfile = () => api.get('/nutritionist/profile').then((r) => r.data);
+export const updateProfile = (data) => api.put('/nutritionist/profile', data).then((r) => r.data);
