@@ -1,0 +1,39 @@
+/* frontend/src/pages/staff/components/AppointmentsTab.css */
+
+.appointments-tab-heading { margin: 0 0 1.1rem; }
+.appointments-tab-heading h2 {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.appointments-tab-heading p { margin: 0; color: var(--sf-text-secondary); font-size: 0.9rem; }
+
+.date-picker {
+  padding: 10px 14px;
+  border: 1.5px solid var(--sf-border);
+  border-radius: var(--sf-radius-md);
+  background: var(--sf-bg-surface);
+  font-family: var(--sf-font-body);
+  font-size: 0.85rem;
+  color: var(--sf-text);
+}
+.date-picker:focus { outline: none; border-color: var(--sf-primary-light); }
+
+.appointment-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.appointment-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status-not_arrived { background: var(--sf-border); color: var(--sf-text-secondary); }
+.status-checked_in { background: var(--sf-info-soft); color: var(--sf-info); }
+.status-in_consultation { background: var(--sf-accent-soft); color: var(--sf-accent-dark); }
+.status-completed { background: var(--sf-success-soft); color: var(--sf-success); }

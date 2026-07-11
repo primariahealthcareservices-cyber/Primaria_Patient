@@ -306,6 +306,10 @@ class Appointment(db.Model):
     reason = db.Column(db.String(255))
     status = db.Column(db.String(20), default='scheduled')
     type = db.Column(db.String(20), default='in-person')
+    check_in_status = db.Column(db.String(20), default='not_arrived')
+    token_no = db.Column(db.Integer)
+    checked_in_at = db.Column(db.DateTime)
+    checked_out_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     patient = db.relationship('Patient', backref='appointments')
@@ -316,12 +320,18 @@ class Appointment(db.Model):
             'id': self.id,
             'patient_id': self.patient_id,
             'patient_name': self.patient.user.full_name if (self.patient and self.patient.user) else None,
+            'patient_phone': self.patient.user.phone if (self.patient and self.patient.user) else None,
             'doctor_id': self.doctor_id,
             'doctor_name': self.doctor.user.full_name if (self.doctor and self.doctor.user) else None,
+            'department': self.doctor.department if self.doctor else None,
             'date': self.date.isoformat() if self.date else None,
             'reason': self.reason,
             'status': self.status,
             'type': self.type,
+            'check_in_status': self.check_in_status,
+            'token_no': self.token_no,
+            'checked_in_at': self.checked_in_at.isoformat() if self.checked_in_at else None,
+            'checked_out_at': self.checked_out_at.isoformat() if self.checked_out_at else None,
         }
 
 
@@ -368,6 +378,7 @@ class Staff(db.Model):
             'user_id': self.user_id,
             'name': self.user.full_name if self.user else None,
             'email': self.user.email if self.user else None,
+            'phone': self.user.phone if self.user else None,
             'designation': self.designation,
             'department': self.department,
         }
@@ -413,6 +424,8 @@ class LabReport(db.Model):
     def to_dict(self):
         return {
             'id': self.id,
+            'patient_id': self.patient_id,
+            'patient_name': self.patient.user.full_name if (self.patient and self.patient.user) else None,
             'test_name': self.test_name,
             'result': self.result,
             'status': self.status,
@@ -438,6 +451,8 @@ class RadiologyReport(db.Model):
     def to_dict(self):
         return {
             'id': self.id,
+            'patient_id': self.patient_id,
+            'patient_name': self.patient.user.full_name if (self.patient and self.patient.user) else None,
             'scan_type': self.scan_type,
             'findings': self.findings,
             'status': self.status,
@@ -515,6 +530,8 @@ class Invoice(db.Model):
     def to_dict(self):
         return {
             'id': self.id,
+            'patient_id': self.patient_id,
+            'patient_name': self.patient.user.full_name if (self.patient and self.patient.user) else None,
             'description': self.description,
             'amount': float(self.amount) if self.amount is not None else 0,
             'status': self.status,
@@ -539,4 +556,59 @@ class Notification(db.Model):
             'message': self.message,
             'is_read': self.is_read,
             'created_at': self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class Admission(db.Model):
+    __tablename__ = 'admissions'
+
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'))
+    ward = db.Column(db.String(100))
+    bed = db.Column(db.String(50))
+    reason = db.Column(db.String(255))
+    notes = db.Column(db.Text)
+    admission_date = db.Column(db.DateTime, default=datetime.utcnow)
+    status = db.Column(db.String(20), default='admitted')
+
+    patient = db.relationship('Patient', backref='admissions')
+    doctor = db.relationship('Doctor', backref='admissions')
+    discharge = db.relationship('Discharge', backref='admission', uselist=False)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'patient_id': self.patient_id,
+            'patient_name': self.patient.user.full_name if (self.patient and self.patient.user) else None,
+            'doctor_id': self.doctor_id,
+            'doctor_name': self.doctor.user.full_name if (self.doctor and self.doctor.user) else None,
+            'ward': self.ward,
+            'bed': self.bed,
+            'reason': self.reason,
+            'notes': self.notes,
+            'admission_date': self.admission_date.isoformat() if self.admission_date else None,
+            'status': self.status,
+            'discharge': self.discharge.to_dict() if self.discharge else None,
+        }
+
+
+class Discharge(db.Model):
+    __tablename__ = 'discharges'
+
+    id = db.Column(db.Integer, primary_key=True)
+    admission_id = db.Column(db.Integer, db.ForeignKey('admissions.id'), unique=True, nullable=False)
+    discharge_date = db.Column(db.DateTime, default=datetime.utcnow)
+    summary = db.Column(db.Text)
+    final_bill_amount = db.Column(db.Numeric(10, 2))
+    payment_cleared = db.Column(db.Boolean, default=False)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'admission_id': self.admission_id,
+            'discharge_date': self.discharge_date.isoformat() if self.discharge_date else None,
+            'summary': self.summary,
+            'final_bill_amount': float(self.final_bill_amount) if self.final_bill_amount is not None else None,
+            'payment_cleared': self.payment_cleared,
         }

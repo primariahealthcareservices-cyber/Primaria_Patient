@@ -1,0 +1,39 @@
+/* frontend/src/pages/staff/components/BillingTab.css */
+
+.billing-tab-heading { margin: 0 0 1.1rem; }
+.billing-tab-heading h2 {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.billing-tab-heading p { margin: 0; color: var(--sf-text-secondary); font-size: 0.9rem; }
+
+.billing-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+}
+.billing-summary-item {
+  background: var(--sf-bg-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  padding: 1.1rem;
+  box-shadow: var(--sf-shadow-sm);
+}
+.billing-summary-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sf-text-muted);
+  display: block;
+  margin-bottom: 6px;
+}
+.billing-summary-value {
+  font-family: var(--sf-font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--sf-text);
+}

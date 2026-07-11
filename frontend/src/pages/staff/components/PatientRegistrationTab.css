@@ -1,0 +1,44 @@
+/* frontend/src/pages/staff/components/PatientRegistrationTab.css */
+
+.registration-tab-heading { margin: 0 0 1.1rem; }
+.registration-tab-heading h2 {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.registration-tab-heading p { margin: 0; color: var(--sf-text-secondary); font-size: 0.9rem; }
+
+.registration-success-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--sf-success-soft);
+  color: var(--sf-success);
+  border-radius: var(--sf-radius-md);
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+}
+
+.registration-error-banner {
+  background: var(--sf-danger-soft);
+  color: var(--sf-danger);
+  border-radius: var(--sf-radius-md);
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+}
+
+.registration-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-text-muted);
+  margin: 1.4rem 0 0.7rem;
+}
+.registration-section-title:first-child { margin-top: 0; }
