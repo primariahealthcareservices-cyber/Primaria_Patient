@@ -1,0 +1,23 @@
+/* frontend/src/pages/staff/components/NotificationsTab.css */
+
+.notifications-tab-heading { margin: 0 0 1.1rem; }
+.notifications-tab-heading h2 {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.notifications-tab-heading p { margin: 0; color: var(--sf-text-secondary); font-size: 0.9rem; }
+
+.mark-read-btn {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  background: var(--sf-primary-soft);
+  color: var(--sf-primary-dark);
+  border: none;
+  border-radius: var(--sf-radius-sm);
+  cursor: pointer;
+  font-weight: 600;
+}
+.mark-read-btn:hover { background: var(--sf-primary); color: white; }

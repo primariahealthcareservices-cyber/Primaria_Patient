@@ -455,3 +455,46 @@ VALUES
 (1, 1, '140/90', 85, 165.8, 26.3, 96.8, 98.9, '2026-07-10 07:30:00'),
 (1, 1, '125/82', 76, 122.0, 26.2, 98.2, 98.5, '2026-07-10 13:00:00'),
 (1, 1, '120/78', 72, 108.4, 26.2, 99.0, 98.1, '2026-07-10 18:45:00');
+
+
+
+USE primaria_patient;
+
+-- ============ APPOINTMENTS: check-in / token tracking ============
+ALTER TABLE appointments
+    ADD COLUMN check_in_status ENUM('not_arrived','checked_in','in_consultation','completed')
+        DEFAULT 'not_arrived' AFTER type,
+    ADD COLUMN token_no INT AFTER check_in_status,
+    ADD COLUMN checked_in_at DATETIME AFTER token_no,
+    ADD COLUMN checked_out_at DATETIME AFTER checked_in_at;
+
+CREATE INDEX idx_appointment_checkin ON appointments(check_in_status);
+
+-- ============ ADMISSIONS ============
+CREATE TABLE IF NOT EXISTS admissions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    doctor_id INT,
+    ward VARCHAR(100),
+    bed VARCHAR(50),
+    reason VARCHAR(255),
+    notes TEXT,
+    admission_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('admitted','discharged') DEFAULT 'admitted',
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+    FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE SET NULL
+);
+
+-- ============ DISCHARGES ============
+CREATE TABLE IF NOT EXISTS discharges (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admission_id INT NOT NULL UNIQUE,
+    discharge_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    summary TEXT,
+    final_bill_amount DECIMAL(10,2),
+    payment_cleared BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (admission_id) REFERENCES admissions(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_admission_patient ON admissions(patient_id);
+CREATE INDEX idx_admission_status ON admissions(status);

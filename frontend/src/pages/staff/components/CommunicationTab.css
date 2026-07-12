@@ -1,0 +1,59 @@
+/* frontend/src/pages/staff/components/CommunicationTab.css */
+
+.communication-tab-heading { margin: 0 0 1.1rem; }
+.communication-tab-heading h2 {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.communication-tab-heading p { margin: 0; color: var(--sf-text-secondary); font-size: 0.9rem; }
+
+.channel-toggle {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.channel-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--sf-radius-pill);
+  border: 1.5px solid var(--sf-border);
+  background: var(--sf-bg-surface);
+  color: var(--sf-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.channel-chip.active {
+  border-color: var(--sf-primary);
+  background: var(--sf-primary-soft);
+  color: var(--sf-primary-dark);
+}
+
+.template-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.template-chip {
+  padding: 6px 12px;
+  border-radius: var(--sf-radius-pill);
+  border: 1px dashed var(--sf-border-strong);
+  background: transparent;
+  color: var(--sf-text-secondary);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.template-chip:hover { border-color: var(--sf-primary-light); color: var(--sf-primary); }
+
+.communication-note {
+  font-size: 0.78rem;
+  color: var(--sf-text-muted);
+  margin-top: 4px;
+}

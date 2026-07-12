@@ -28,6 +28,8 @@ def overview():
         'today_count': len(today_appts),
         'pending_count': len([a for a in all_appts if a.status == 'scheduled']),
         'completed_count': len([a for a in all_appts if a.status == 'completed']),
+        'cancelled_count': len([a for a in all_appts if a.status == 'cancelled']),
+        'total_patients': len(svc.get_my_patients(doctor.id)),
         'today_appointments': [a.to_dict() for a in today_appts],
     })
 
@@ -54,6 +56,16 @@ def set_appointment_status(appointment_id):
     if not appt:
         return jsonify({'msg': 'Appointment not found'}), 404
     return jsonify(appt.to_dict())
+
+
+@doctor_bp.route('/patients', methods=['GET'])
+@role_required('doctor')
+def my_patients():
+    doctor = _get_doctor()
+    if not doctor:
+        return jsonify([])
+    search = request.args.get('search')
+    return jsonify(svc.get_my_patients(doctor.id, search))
 
 
 @doctor_bp.route('/patients/<int:patient_id>', methods=['GET'])
@@ -127,3 +139,23 @@ def add_vitals():
 def notifications():
     user_id = int(get_jwt_identity())
     return jsonify([n.to_dict() for n in svc.get_notifications(user_id)])
+
+
+@doctor_bp.route('/profile', methods=['GET'])
+@role_required('doctor')
+def profile():
+    doctor = _get_doctor()
+    if not doctor:
+        return jsonify({'msg': 'Doctor profile not found'}), 404
+    return jsonify(svc.get_doctor_profile(doctor))
+
+
+@doctor_bp.route('/profile', methods=['PUT'])
+@role_required('doctor')
+def update_profile():
+    doctor = _get_doctor()
+    if not doctor:
+        return jsonify({'msg': 'Doctor profile not found'}), 404
+    data = request.get_json() or {}
+    updated = svc.update_doctor_profile(doctor, data)
+    return jsonify(updated)

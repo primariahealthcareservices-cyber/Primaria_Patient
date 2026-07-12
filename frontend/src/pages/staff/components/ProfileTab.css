@@ -1,0 +1,122 @@
+/* frontend/src/pages/staff/components/ProfileTab.css */
+
+.profile-tab-heading { margin: 0 0 1.1rem; }
+.profile-tab-heading h2 {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.profile-tab-heading p { margin: 0; color: var(--sf-text-secondary); font-size: 0.9rem; }
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, var(--sf-primary-dark) 0%, var(--sf-primary) 100%);
+  border-radius: var(--sf-radius-lg);
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--sf-shadow-md);
+}
+
+.profile-hero-identity { display: flex; align-items: center; gap: 1.1rem; }
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--sf-accent);
+  color: #382302;
+  font-family: var(--sf-font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--sf-shadow-sm);
+}
+
+.profile-hero-name {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--sf-text-on-dark);
+  margin: 0 0 4px;
+}
+
+.profile-hero-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sf-primary-dark);
+  background: var(--sf-accent-soft);
+  padding: 3px 10px;
+  border-radius: var(--sf-radius-pill);
+}
+
+.profile-hero-contact {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--sf-text-on-dark-muted);
+}
+
+.profile-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.profile-detail-item {
+  background: var(--sf-bg-page);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-md);
+  padding: 1rem 1.1rem;
+}
+
+.profile-detail-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sf-text-muted);
+  margin-bottom: 6px;
+}
+
+.profile-detail-value {
+  font-family: var(--sf-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--sf-text);
+}
+.profile-detail-value.empty {
+  font-family: var(--sf-font-body);
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--sf-text-muted);
+}
+
+.profile-save-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sf-success-soft);
+  color: var(--sf-success);
+  border-radius: var(--sf-radius-md);
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1.1rem;
+}
+
+.profile-form-hint {
+  font-size: 0.76rem;
+  color: var(--sf-text-muted);
+  margin-top: 4px;
+}

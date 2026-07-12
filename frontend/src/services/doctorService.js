@@ -9,6 +9,9 @@ export const getAppointments = (status) =>
 export const updateAppointmentStatus = (appointmentId, status) =>
   api.put(`/doctor/appointments/${appointmentId}/status`, { status }).then((res) => res.data);
 
+export const getMyPatients = (search) =>
+  api.get('/doctor/patients', { params: search ? { search } : {} }).then((res) => res.data);
+
 export const getPatientProfile = (patientId) =>
   api.get(`/doctor/patients/${patientId}`).then((res) => res.data);
 
@@ -29,3 +32,9 @@ export const addVitals = (payload) =>
 
 export const getNotifications = () =>
   api.get('/doctor/notifications').then((res) => res.data);
+
+export const getProfile = () =>
+  api.get('/doctor/profile').then((res) => res.data);
+
+export const updateProfile = (data) =>
+  api.put('/doctor/profile', data).then((res) => res.data);

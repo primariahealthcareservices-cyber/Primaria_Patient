@@ -1,0 +1,3 @@
+/* frontend/src/pages/staff/components/PlaceholderTab.css */
+
+.placeholder-tab-wrap { display: flex; flex-direction: column; gap: 1.1rem; }

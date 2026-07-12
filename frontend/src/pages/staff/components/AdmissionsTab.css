@@ -1,0 +1,73 @@
+/* frontend/src/pages/staff/components/AdmissionsTab.css */
+
+.admissions-tab-heading { margin: 0 0 1.1rem; }
+.admissions-tab-heading h2 {
+  font-family: var(--sf-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.admissions-tab-heading p { margin: 0; color: var(--sf-text-secondary); font-size: 0.9rem; }
+
+.admission-card {
+  background: var(--sf-bg-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  padding: 1.3rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--sf-shadow-sm);
+}
+
+.admission-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.admission-card-name {
+  font-family: var(--sf-font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 0 0 3px;
+}
+
+.admission-card-sub {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--sf-text-secondary);
+}
+
+.admission-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.admission-meta-chip {
+  background: var(--sf-bg-page);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-pill);
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  color: var(--sf-text-secondary);
+}
+.admission-meta-chip strong { color: var(--sf-text); }
+
+.discharge-panel {
+  border-top: 1px solid var(--sf-border);
+  padding-top: 1rem;
+  margin-top: 0.4rem;
+}
+
+.discharge-summary-box {
+  background: var(--sf-success-soft);
+  border-radius: var(--sf-radius-md);
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  color: var(--sf-success);
+}
+.discharge-summary-box p { margin: 4px 0 0; color: var(--sf-text-secondary); }

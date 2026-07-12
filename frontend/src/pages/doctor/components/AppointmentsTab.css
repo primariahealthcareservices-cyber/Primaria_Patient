@@ -1,0 +1,12 @@
+/* frontend/src/pages/doctor/components/AppointmentsTab.css */
+
+.appointments-tab-heading { margin: 0 0 1.1rem; }
+.appointments-tab-heading h2 {
+  font-family: var(--dr-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.appointments-tab-heading p { margin: 0; color: var(--dr-text-secondary); font-size: 0.9rem; }
+
+.appointment-actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }

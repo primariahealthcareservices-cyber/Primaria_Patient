@@ -7,11 +7,11 @@ import AppointmentsTab from './components/AppointmentsTab';
 import DoctorScheduleTab from './components/DoctorScheduleTab';
 import BillingTab from './components/BillingTab';
 import LabRadiologyTab from './components/LabRadiologyTab';
-// import AdmissionsTab from './components/AdmissionsTab';
-// import CommunicationTab from './components/CommunicationTab';
-// import NotificationsTab from './components/NotificationsTab';
-// import ProfileTab from './components/ProfileTab';
-// import PlaceholderTab from './components/PlaceholderTab';
+import AdmissionsTab from './components/AdmissionsTab';
+import CommunicationTab from './components/CommunicationTab';
+import NotificationsTab from './components/NotificationsTab';
+import ProfileTab from './components/ProfileTab';
+import PlaceholderTab from './components/PlaceholderTab';
 import './StaffDashboard.css';
 
 const TAB_GROUPS = [
