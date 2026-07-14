@@ -12,6 +12,9 @@ const ROLE_HOME = {
   superadmin: '/superadmin',
 };
 
+const TAGLINE_WORDS = ['Healthcare', 'Management', 'System'];
+const SPLASH_DURATION = 3000; // ms
+
 const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -22,11 +25,11 @@ const Login = () => {
   const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
-  // Logo animation timing (3 seconds)
+  // Logo splash animation timing
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowForm(true);
-    }, 3000);
+    }, SPLASH_DURATION);
     return () => clearTimeout(timer);
   }, []);
 
@@ -54,25 +57,43 @@ const Login = () => {
       </div>
 
       <div className="login-wrapper">
-        {/* Logo Animation Section */}
+        {/* Logo Splash Section */}
         <div className={`logo-section ${showForm ? 'hidden' : ''}`}>
           <div className="logo-container">
-            <img 
-              src="/primaria.png" 
-              alt="Primaria Logo" 
+            <span className="logo-ring ring1"></span>
+            <span className="logo-ring ring2"></span>
+            <span className="logo-ring ring3"></span>
+            <div className="logo-glow"></div>
+            <img
+              src="/primaria.png"
+              alt="Primaria Logo"
               className="primaria-logo"
             />
-            <div className="logo-glow"></div>
           </div>
-          <p className="tagline">Healthcare Management System</p>
+
+          <p className="tagline">
+            {TAGLINE_WORDS.map((word, i) => (
+              <span
+                key={word}
+                className="tagline-word"
+                style={{ animationDelay: `${1.5 + i * 0.18}s` }}
+              >
+                {word}
+              </span>
+            ))}
+          </p>
+
+          <div className="splash-progress">
+            <span className="splash-progress-fill"></span>
+          </div>
         </div>
 
         {/* Login Form */}
         <div className={`login-card ${showForm ? 'visible' : ''}`}>
           <div className="login-header">
-            <img 
-              src="/Primaria_LOGO.png" 
-              alt="Primaria" 
+            <img
+              src="/Primaria_LOGO.png"
+              alt="Primaria"
               className="small-logo"
             />
             <h1>Welcome Back</h1>

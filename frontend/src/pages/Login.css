@@ -70,6 +70,7 @@
   padding: 20px;
 }
 
+/* ================= SPLASH / LOGO SECTION ================= */
 .logo-section {
   position: absolute;
   top: 50%;
@@ -77,43 +78,84 @@
   transform: translate(-50%, -50%);
   text-align: center;
   width: 100%;
-  max-width: 420px;
+  max-width: 520px;
   opacity: 1;
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition: opacity 0.7s ease, transform 0.7s ease;
   z-index: 3;
 }
 
 .logo-section.hidden {
   opacity: 0;
-  transform: translate(-50%, -60%) scale(0.95);
+  transform: translate(-50%, -58%) scale(0.94);
   pointer-events: none;
 }
 
 .logo-container {
   position: relative;
-  display: inline-block;
-  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 32px;
+  width: 360px;
+  height: 360px;
+  max-width: 82vw;
+  max-height: 82vw;
+}
+
+/* Expanding pulse rings behind the logo */
+.logo-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(79, 70, 229, 0.35);
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  animation: ringPulse 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.logo-ring.ring1 { width: 220px; height: 220px; animation-delay: 0.2s; }
+.logo-ring.ring2 { width: 220px; height: 220px; animation-delay: 0.9s; }
+.logo-ring.ring3 { width: 220px; height: 220px; animation-delay: 1.6s; }
+
+@keyframes ringPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.55);
+    opacity: 0;
+  }
 }
 
 .primaria-logo {
-  width: 280px;
+  position: relative;
+  width: 300px;
   height: auto;
-  filter: drop-shadow(0 25px 40px rgba(79, 70, 229, 0.35));
-  animation: logoReveal 3s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  max-width: 100%;
+  filter: drop-shadow(0 30px 45px rgba(79, 70, 229, 0.4));
+  animation: logoReveal 1.4s cubic-bezier(0.19, 1, 0.22, 1) forwards;
   opacity: 0;
+  z-index: 2;
 }
 
 @keyframes logoReveal {
   0% {
     opacity: 0;
-    transform: scale(0.6) translateY(40px) rotate(-12deg);
+    transform: scale(0.35) translateY(60px) rotate(-16deg);
   }
-  40% {
+  45% {
     opacity: 1;
-    transform: scale(1.08) translateY(-10px) rotate(3deg);
+    transform: scale(1.14) translateY(-14px) rotate(4deg);
   }
-  70% {
-    transform: scale(0.96) translateY(8px) rotate(-2deg);
+  68% {
+    transform: scale(0.95) translateY(6px) rotate(-2deg);
+  }
+  85% {
+    transform: scale(1.03) translateY(-2px) rotate(1deg);
   }
   100% {
     opacity: 1;
@@ -125,27 +167,91 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 320px;
-  height: 140px;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.45) 0%, transparent 70%);
+  width: 380px;
+  height: 220px;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.5) 0%, transparent 70%);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  filter: blur(30px);
-  z-index: -1;
+  filter: blur(36px);
+  z-index: 1;
   animation: pulseGlow 4s ease-in-out infinite;
 }
 
 @keyframes pulseGlow {
-  0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
-  50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.12); }
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.18); }
 }
 
+/* Animated tagline: words fade + rise in sequence */
 .tagline {
   color: #6b7280;
-  font-size: 1.1rem;
-  font-weight: 500;
-  margin-top: 12px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 8px;
   letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  flex-wrap: wrap;
+}
+
+.tagline-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: wordRise 0.6s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed, #4f46e5);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation-name: wordRise, shimmer;
+  animation-duration: 0.6s, 2.6s;
+  animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1), linear;
+  animation-iteration-count: 1, infinite;
+  animation-delay: inherit, 2.1s;
+  animation-fill-mode: forwards, none;
+}
+
+@keyframes wordRise {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+/* 3-second progress indicator under the tagline */
+.splash-progress {
+  width: 140px;
+  height: 3px;
+  margin: 22px auto 0;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.12);
+  overflow: hidden;
+}
+
+.splash-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  animation: fillProgress 3s linear forwards;
+}
+
+@keyframes fillProgress {
+  0% { width: 0%; }
+  100% { width: 100%; }
 }
 
 /* Login Card */
@@ -175,12 +281,16 @@
   margin-bottom: 42px;
 }
 
+/* Logo shown free-floating, no boxed background/border */
 .small-logo {
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
-  margin-bottom: 16px;
-  box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 10px 18px rgba(79, 70, 229, 0.22));
 }
 
 .login-header h1 {
@@ -307,11 +417,27 @@
     padding: 40px 28px 32px;
     max-width: 100%;
   }
-  
-  .primaria-logo {
-    width: 240px;
+
+  .logo-container {
+    width: 280px;
+    height: 280px;
   }
-  
+
+  .primaria-logo {
+    width: 220px;
+  }
+
+  .logo-ring.ring1,
+  .logo-ring.ring2,
+  .logo-ring.ring3 {
+    width: 170px;
+    height: 170px;
+  }
+
+  .tagline {
+    font-size: 1rem;
+  }
+
   .login-wrapper {
     padding: 16px;
   }
@@ -321,8 +447,43 @@
   .login-card {
     padding: 36px 24px 28px;
   }
-  
+
   .login-header h1 {
     font-size: 24px;
+  }
+
+  .logo-container {
+    width: 220px;
+    height: 220px;
+  }
+
+  .primaria-logo {
+    width: 170px;
+  }
+
+  .logo-ring.ring1,
+  .logo-ring.ring2,
+  .logo-ring.ring3 {
+    width: 130px;
+    height: 130px;
+  }
+
+  .tagline {
+    font-size: 0.9rem;
+    gap: 0.3em;
+  }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .primaria-logo,
+  .logo-ring,
+  .logo-glow,
+  .tagline-word,
+  .splash-progress-fill,
+  .shape {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
   }
 }

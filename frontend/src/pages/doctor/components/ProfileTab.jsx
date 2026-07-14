@@ -1,4 +1,5 @@
 import { useAuth } from '../../../context/AuthContext';
+import './ProfileTab.css';   // ← Add this line
 
 const ProfileTab = () => {
   const { user } = useAuth();

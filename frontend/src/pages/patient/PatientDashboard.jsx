@@ -13,21 +13,22 @@ import NotificationsTab from './components/NotificationsTab';
 import './PatientDashboard.css';
 
 const TABS = [
-  { key: 'dashboard', label: 'Dashboard' },
-  { key: 'profile', label: 'Profile' },
-  { key: 'appointments', label: 'Appointments' },
-  { key: 'prescriptions', label: 'Prescriptions' },
-  { key: 'lab', label: 'Lab Reports' },
-  { key: 'radiology', label: 'Radiology' },
-  { key: 'diet', label: 'Diet Plan' },
-  { key: 'vitals', label: 'Health Monitoring' },
-  { key: 'billing', label: 'Billing & Insurance' },
-  { key: 'notifications', label: 'Notifications' },
+  { key: 'dashboard', label: 'Dashboard', icon: '⌂' },
+  { key: 'profile', label: 'Profile', icon: '◐' },
+  { key: 'appointments', label: 'Appointments', icon: '▤' },
+  { key: 'prescriptions', label: 'Prescriptions', icon: '✚' },
+  { key: 'lab', label: 'Lab Reports', icon: '⚗' },
+  { key: 'radiology', label: 'Radiology', icon: '◍' },
+  { key: 'diet', label: 'Diet Plan', icon: '❖' },
+  { key: 'vitals', label: 'Health Monitoring', icon: '♡' },
+  { key: 'billing', label: 'Billing & Insurance', icon: '⎙' },
+  { key: 'notifications', label: 'Notifications', icon: '◔' },
 ];
 
 const PatientDashboard = () => {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const renderTab = () => {
     switch (activeTab) {
@@ -45,30 +46,71 @@ const PatientDashboard = () => {
     }
   };
 
+  const activeLabel = TABS.find((t) => t.key === activeTab)?.label || '';
+
+  const handleTabSelect = (key) => {
+    setActiveTab(key);
+    setSidebarOpen(false);
+  };
+
   return (
-    <div className="dashboard patient-theme">
+    <div className="patient-dashboard">
       <header className="dashboard-header">
-        <div>
-          <h1 className="dashboard-title">Patient Portal</h1>
-          <p className="dashboard-subtitle">Welcome back, {user?.full_name || user?.email}</p>
+        <div className="dashboard-header-left">
+          <button
+            className="sidebar-toggle"
+            onClick={() => setSidebarOpen((v) => !v)}
+            aria-label="Toggle navigation"
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+          <div className="dashboard-brand">
+            <img src="/primaria.png" alt="Primaria" className="dashboard-logo" />
+            <div className="dashboard-brand-text">
+              <h1 className="dashboard-title">Primaria</h1>
+              <p className="dashboard-subtitle">Patient Portal</p>
+            </div>
+          </div>
         </div>
-        <button className="btn btn-outline" onClick={logout}>Logout</button>
+
+        <div className="dashboard-header-right">
+          <div className="dashboard-user">
+            <span className="dashboard-user-avatar">
+              {(user?.full_name || user?.email || '?').charAt(0).toUpperCase()}
+            </span>
+            <div className="dashboard-user-text">
+              <span className="dashboard-user-name">{user?.full_name || user?.email}</span>
+              <span className="dashboard-user-role">Patient</span>
+            </div>
+          </div>
+          <button className="btn btn-outline" onClick={logout}>Logout</button>
+        </div>
       </header>
 
       <div className="dashboard-body">
-        <nav className="dashboard-sidebar">
+        {sidebarOpen && (
+          <div className="sidebar-scrim" onClick={() => setSidebarOpen(false)} />
+        )}
+
+        <nav className={`dashboard-sidebar ${sidebarOpen ? 'open' : ''}`}>
           {TABS.map((tab) => (
             <button
               key={tab.key}
               className={`sidebar-link ${activeTab === tab.key ? 'active' : ''}`}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => handleTabSelect(tab.key)}
             >
-              {tab.label}
+              <span className="sidebar-link-icon" aria-hidden="true">{tab.icon}</span>
+              <span>{tab.label}</span>
             </button>
           ))}
         </nav>
 
         <main className="dashboard-content">
+          <div className="dashboard-content-header">
+            <h2 className="dashboard-content-title">{activeLabel}</h2>
+          </div>
           {renderTab()}
         </main>
       </div>

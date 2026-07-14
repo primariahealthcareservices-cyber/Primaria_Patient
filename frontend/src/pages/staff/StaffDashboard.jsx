@@ -125,7 +125,7 @@ const StaffDashboard = () => {
             </svg>
           </div>
           <div>
-            <h1>Front Desk Portal</h1>
+            <h1>Staff Dashboard</h1>
             <p>Reception, scheduling &amp; patient operations</p>
           </div>
         </div>
