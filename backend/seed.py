@@ -35,7 +35,7 @@ with app.app_context():
             continue
 
         user = User(email=u["email"], role=u["role"], full_name=u["full_name"], phone=u["phone"])
-        user.set_password("password123")   # <-- proper Werkzeug hash, this is what fixes the login
+        user.set_password("password123")  
         db.session.add(user)
         db.session.flush()  # get user.id immediately
         created_users[u["email"]] = user

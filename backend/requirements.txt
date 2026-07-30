@@ -1,7 +1,7 @@
-Flask==3.0.*
-Flask-SQLAlchemy
-Flask-JWT-Extended
-Flask-CORS
-PyMySQL
+flask
+flask-cors
+flask-jwt-extended
+flask-sqlalchemy
 python-dotenv
-Werkzeug
+pymysql
+reportlab

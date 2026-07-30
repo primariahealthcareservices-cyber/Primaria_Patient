@@ -21,6 +21,7 @@ const initials = (name = '') =>
 const DoctorDashboard = () => {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const renderTab = () => {
     switch (activeTab) {
@@ -35,18 +36,31 @@ const DoctorDashboard = () => {
 
   const displayName = user?.full_name || user?.email || 'Doctor';
 
+  const handleTabSelect = (key) => {
+    setActiveTab(key);
+    setSidebarOpen(false);
+  };
+
   return (
     <div className="doctor-dashboard">
       <header className="dashboard-header">
         <div className="dashboard-header-brand">
+          <button
+            className="sidebar-toggle"
+            onClick={() => setSidebarOpen((v) => !v)}
+            aria-label="Toggle navigation"
+            aria-expanded={sidebarOpen}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
           <div className="dashboard-header-mark">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M9 3v4a3 3 0 006 0V3" stroke="#F1F4FA" strokeWidth="1.6" strokeLinecap="round" />
-              <path d="M9 7v3a5 5 0 0010 0V7" stroke="#F1F4FA" strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="19" cy="16.5" r="2.5" fill="#D94F4F" />
-            </svg>
+            <img src="/primaria.png" alt="Primaria Logo" className="dashboard-logo" />
           </div>
-          <div>
+
+          <div className="dashboard-header-text">
             <h1>Doctor Portal</h1>
             <p>Consultations, patients &amp; clinical records</p>
           </div>
@@ -62,13 +76,17 @@ const DoctorDashboard = () => {
       </header>
 
       <div className="dashboard-body">
-        <nav className="dashboard-sidebar">
+        {sidebarOpen && (
+          <div className="sidebar-scrim" onClick={() => setSidebarOpen(false)} />
+        )}
+
+        <nav className={`dashboard-sidebar ${sidebarOpen ? 'open' : ''}`}>
           <span className="sidebar-eyebrow">Menu</span>
           {TABS.map((tab) => (
             <button
               key={tab.key}
               className={`sidebar-link ${activeTab === tab.key ? 'active' : ''}`}
-              onClick={() => setActiveTab(tab.key)}
+              onClick={() => handleTabSelect(tab.key)}
             >
               <span className="sidebar-link-icon">{tab.icon}</span>
               {tab.label}
@@ -77,7 +95,9 @@ const DoctorDashboard = () => {
         </nav>
 
         <main className="dashboard-content">
-          {renderTab()}
+          <div className="dashboard-content-inner">
+            {renderTab()}
+          </div>
         </main>
       </div>
     </div>

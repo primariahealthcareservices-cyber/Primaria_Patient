@@ -49,6 +49,8 @@
   --nd-shadow-lg: 0 16px 40px -12px rgba(18, 54, 46, 0.22);
 
   --nd-header-h: 73px;
+  --nd-sidebar-w: 250px;
+  --nd-content-max: 1360px;
 }
 
 /* ============================================
@@ -59,6 +61,7 @@
   background: var(--nd-bg-page);
   font-family: var(--nd-font-body);
   color: var(--nd-text);
+  overflow-x: hidden;
 }
 
 .nutritionist-dashboard *,
@@ -66,6 +69,8 @@
 .nutritionist-dashboard *::after {
   box-sizing: border-box;
 }
+
+.nutritionist-dashboard img { max-width: 100%; }
 
 .nutritionist-dashboard :focus-visible {
   outline: 2px solid var(--nd-accent-dark);
@@ -84,6 +89,7 @@
   justify-content: space-between;
   align-items: center;
   box-shadow: var(--nd-shadow-sm);
+  gap: 0.75rem;
 }
 
 .nutritionist-dashboard .dashboard-header-brand {
@@ -99,13 +105,14 @@
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border: 1px solid var(--nd-border);
   background: var(--nd-bg-surface);
   border-radius: var(--nd-radius-sm);
   cursor: pointer;
   flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 .nutritionist-dashboard .sidebar-toggle span {
   display: block;
@@ -118,11 +125,10 @@
 
 /* Top-left logo, styled like the patient portal */
 .nutritionist-dashboard .dashboard-header-logo {
-  width: 42px;
-  height: 42px;
+  width: 100px;
+  height: 90px;
   object-fit: contain;
   border-radius: var(--nd-radius-md);
-  background: var(--nd-primary-soft);
   padding: 4px;
   flex-shrink: 0;
   box-shadow: var(--nd-shadow-sm);
@@ -143,6 +149,10 @@
 .nutritionist-dashboard .dashboard-header-mark svg {
   width: 22px;
   height: 22px;
+}
+
+.nutritionist-dashboard .dashboard-header-text {
+  min-width: 0;
 }
 
 .nutritionist-dashboard .dashboard-header h1 {
@@ -176,6 +186,7 @@
   padding: 0.35rem 0.7rem 0.35rem 0.35rem;
   border-radius: var(--nd-radius-pill);
   background: var(--nd-primary-soft);
+  min-width: 0;
 }
 
 .nutritionist-dashboard .header-user-avatar {
@@ -189,12 +200,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .nutritionist-dashboard .header-user-chip span {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--nd-primary-dark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
 }
 
 .nutritionist-dashboard .dashboard-body {
@@ -209,7 +225,7 @@
 .nutritionist-dashboard .dashboard-sidebar {
   position: sticky;
   top: var(--nd-header-h);
-  width: 250px;
+  width: var(--nd-sidebar-w);
   height: calc(100vh - var(--nd-header-h));
   overflow-y: auto;
   flex-shrink: 0;
@@ -247,11 +263,13 @@
   color: var(--nd-text-on-dark-muted);
   transition: background 0.15s ease, color 0.15s ease;
   margin-bottom: 2px;
+  white-space: nowrap;
 }
 
 .nutritionist-dashboard .sidebar-link-icon {
   font-size: 1rem;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .nutritionist-dashboard .sidebar-link:hover {
@@ -270,6 +288,11 @@
   min-width: 0;
   padding: 2rem;
   overflow-y: auto;
+}
+
+.nutritionist-dashboard .dashboard-content-inner {
+  max-width: var(--nd-content-max);
+  margin: 0 auto;
 }
 
 .nutritionist-dashboard .dashboard-content-header {
@@ -295,6 +318,7 @@
   padding: 1.6rem;
   margin-bottom: 1.5rem;
   box-shadow: var(--nd-shadow-sm);
+  min-width: 0;
 }
 
 .nutritionist-dashboard .card-header {
@@ -304,6 +328,8 @@
   margin-bottom: 1.15rem;
   padding-bottom: 0.9rem;
   border-bottom: 1px solid var(--nd-border);
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
 .nutritionist-dashboard .card-header h2,
@@ -343,6 +369,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  white-space: nowrap;
 }
 
 .nutritionist-dashboard .btn-primary {
@@ -410,6 +437,7 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .nutritionist-dashboard .badge-pending { background: var(--nd-accent-soft); color: var(--nd-accent-dark); }
@@ -421,8 +449,16 @@
 /* ============================================
    SHARED: TABLE
    ============================================ */
+/* Tables that overflow their card scroll horizontally instead of
+   breaking the page layout on small screens. */
+.nutritionist-dashboard .card:has(.table) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .nutritionist-dashboard .table {
   width: 100%;
+  min-width: 560px;
   border-collapse: collapse;
   margin-top: 0.25rem;
   font-size: 0.9rem;
@@ -433,6 +469,7 @@
   padding: 13px 12px;
   text-align: left;
   border-bottom: 1px solid var(--nd-border);
+  white-space: nowrap;
 }
 
 .nutritionist-dashboard .table th {
@@ -468,6 +505,7 @@
   transition: background 0.15s ease, border-color 0.15s ease;
   border-radius: var(--nd-radius-md);
   margin-bottom: 6px;
+  min-width: 0;
 }
 
 .nutritionist-dashboard .list-item:hover {
@@ -490,6 +528,7 @@
   align-items: center;
   margin-bottom: 6px;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .nutritionist-dashboard .muted {
@@ -522,6 +561,7 @@
 .nutritionist-dashboard .search-field {
   position: relative;
   flex: 1 1 260px;
+  min-width: 0;
 }
 
 .nutritionist-dashboard .search-field svg {
@@ -623,6 +663,7 @@
   border: 1px solid var(--nd-border);
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  min-width: 0;
 }
 
 .nutritionist-dashboard .patient-card:hover,
@@ -653,12 +694,37 @@
 }
 
 /* ============================================
-   RESPONSIVE
+   SHARED: TWO-COLUMN LAYOUT
    ============================================ */
+.nutritionist-dashboard .dashboard-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+/* ================================================================ */
+/* ========================= RESPONSIVE ============================ */
+/* ================================================================ */
+
+/* ---- Laptop / small desktop ---- */
+@media (max-width: 1180px) {
+  .nutritionist-dashboard { --nd-sidebar-w: 214px; }
+  .nutritionist-dashboard .dashboard-content { padding: 1.75rem; }
+}
+
+/* ---- Tablet landscape ---- */
+@media (max-width: 1024px) {
+  .nutritionist-dashboard .patient-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .nutritionist-dashboard .dashboard-grid-2 { grid-template-columns: 1fr; }
 }
 
+/* ---- Tablet / mobile: off-canvas sidebar (already present, extended) ---- */
 @media (max-width: 768px) {
   .nutritionist-dashboard .sidebar-toggle {
     display: flex;
@@ -666,6 +732,11 @@
 
   .nutritionist-dashboard .dashboard-header p {
     display: none;
+  }
+
+  .nutritionist-dashboard .dashboard-header-logo {
+    width: 44px;
+    height: 44px;
   }
 
   .nutritionist-dashboard .dashboard-body {
@@ -707,10 +778,57 @@
   .nutritionist-dashboard .dashboard-header {
     padding: 1rem 1.25rem;
   }
+
+  .nutritionist-dashboard .dashboard-content-title {
+    font-size: 1.15rem;
+  }
+
+  .nutritionist-dashboard .card { padding: 1.25rem; }
+
+  .nutritionist-dashboard .patient-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.85rem;
+  }
+}
+
+/* ---- Mobile phones ---- */
+@media (max-width: 640px) {
+  .nutritionist-dashboard .dashboard-header { padding: 0.75rem 1rem; gap: 0.5rem; }
+  .nutritionist-dashboard .dashboard-header-logo { width: 38px; height: 38px; }
+  .nutritionist-dashboard .dashboard-header h1 { font-size: 1.1rem; }
+
+  .nutritionist-dashboard .header-user-chip span { max-width: 90px; }
+  .nutritionist-dashboard .header-user-chip { padding: 0.3rem 0.55rem 0.3rem 0.3rem; }
+
+  .nutritionist-dashboard .dashboard-content { padding: 1rem; }
+
+  .nutritionist-dashboard .card { padding: 1rem; }
+
+  .nutritionist-dashboard .toolbar { flex-direction: column; align-items: stretch; }
+  .nutritionist-dashboard .search-field { flex: 1 1 auto; }
+
+  .nutritionist-dashboard .patient-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  }
+
+  .nutritionist-dashboard .list-item-header { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 480px) {
   .nutritionist-dashboard .dashboard-header h1 {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
+  }
+  .nutritionist-dashboard .header-user-chip span { display: none; }
+  .nutritionist-dashboard .patient-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 360px) {
+  .nutritionist-dashboard .patient-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nutritionist-dashboard * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

@@ -125,13 +125,11 @@ body {
   width: 100%;
   height: 300px;
 }
-
 .chart-container-sm {
   position: relative;
   width: 100%;
   height: 220px;
 }
-
 .chart-container canvas,
 .chart-container-lg canvas,
 .chart-container-sm canvas {
@@ -146,7 +144,20 @@ body {
   display: flex;
   min-height: 100vh;
   background-color: #f1f5f9;
-  color: #1e293b;
+  /* color: #1e293b; */
+}
+.dashboard-header-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dashboard-header-mark {
+  width: 110px;
+    height: 40px;
+  background: none;
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
 }
 
 /* --- Sidebar --- */
@@ -166,16 +177,10 @@ body {
 }
 
 .sidebar-logo-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #7c3aed, #ec4899);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1.25rem;
+  width: 130px;   /* adjust to match your old icon's size */
+  height: 130px;
+  object-fit: contain;
+  border-radius: 8px; /* optional, if you want rounded corners */
 }
 
 .sidebar-logo-text {

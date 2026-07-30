@@ -93,3 +93,28 @@ def doctors():
 @role_required('admin', 'superadmin')
 def patients():
     return jsonify([p.to_dict() for p in svc.get_all_patients()])
+
+@admin_bp.route('/dashboard-overview', methods=['GET'])
+@role_required('admin', 'superadmin')
+def dashboard_overview():
+    return jsonify(svc.get_dashboard_overview())
+
+
+@admin_bp.route('/appointment-trend', methods=['GET'])
+@role_required('admin', 'superadmin')
+def appointment_trend():
+    days = request.args.get('days', default=7, type=int)
+    return jsonify(svc.get_appointment_trend(days))
+
+
+@admin_bp.route('/appointment-status', methods=['GET'])
+@role_required('admin', 'superadmin')
+def appointment_status():
+    return jsonify(svc.get_appointment_status_breakdown())
+
+
+@admin_bp.route('/revenue-overview', methods=['GET'])
+@role_required('admin', 'superadmin')
+def revenue_overview():
+    weeks = request.args.get('weeks', default=4, type=int)
+    return jsonify(svc.get_revenue_overview(weeks))

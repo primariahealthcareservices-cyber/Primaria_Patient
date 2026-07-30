@@ -61,6 +61,7 @@ const PatientDashboard = () => {
             className="sidebar-toggle"
             onClick={() => setSidebarOpen((v) => !v)}
             aria-label="Toggle navigation"
+            aria-expanded={sidebarOpen}
           >
             <span />
             <span />
@@ -108,10 +109,12 @@ const PatientDashboard = () => {
         </nav>
 
         <main className="dashboard-content">
-          <div className="dashboard-content-header">
-            <h2 className="dashboard-content-title">{activeLabel}</h2>
+          <div className="dashboard-content-inner">
+            <div className="dashboard-content-header">
+              <h2 className="dashboard-content-title">{activeLabel}</h2>
+            </div>
+            {renderTab()}
           </div>
-          {renderTab()}
         </main>
       </div>
     </div>

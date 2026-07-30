@@ -58,6 +58,7 @@ const NutritionistDashboard = () => {
             className="sidebar-toggle"
             onClick={() => setSidebarOpen((v) => !v)}
             aria-label="Toggle navigation"
+            aria-expanded={sidebarOpen}
           >
             <span />
             <span />
@@ -66,7 +67,7 @@ const NutritionistDashboard = () => {
 
           <img src="/primaria.png" alt="Primaria" className="dashboard-header-logo" />
 
-          <div>
+          <div className="dashboard-header-text">
             <h1>Nutritionist Portal</h1>
             <p>Patient nutrition &amp; care management</p>
           </div>
@@ -101,10 +102,12 @@ const NutritionistDashboard = () => {
         </nav>
 
         <main className="dashboard-content">
-          <div className="dashboard-content-header">
-            <h2 className="dashboard-content-title">{activeLabel}</h2>
+          <div className="dashboard-content-inner">
+            <div className="dashboard-content-header">
+              <h2 className="dashboard-content-title">{activeLabel}</h2>
+            </div>
+            {renderTab()}
           </div>
-          {renderTab()}
         </main>
       </div>
     </div>
